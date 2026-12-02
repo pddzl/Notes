@@ -4,21 +4,21 @@
     "type": "split",
     "children": [
       {
-        "id": "24dcd21c6bce3dbe",
+        "id": "a0af823cff97bfd7",
         "type": "tabs",
         "children": [
           {
-            "id": "44bd73308a539a10",
+            "id": "fe6bc9b0047433d3",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "English/雅思/口语/Part2/题库/运动与活动类/户外运动.md",
+                "file": "English/雅思/写作/Task2/README.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "户外运动"
+              "title": "README"
             }
           }
         ]
@@ -142,7 +142,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "English/雅思/口语/Part2/题库/运动与活动类/户外运动.md",
+                "file": "English/雅思/写作/Task2/README.md",
                 "followCursor": true,
                 "showSearch": false,
                 "searchQuery": ""
@@ -169,10 +169,19 @@
       "command-palette:Open command palette": false
     }
   },
-  "active": "44bd73308a539a10",
+  "active": "fe6bc9b0047433d3",
   "lastOpenFiles": [
-    "English/雅思/口语/Part2/题库/经历类/聚会.md",
+    "English/雅思/写作/Task2/开头段讲解 - 常见同义替换词表.md",
+    "English/雅思/写作/Task2/README.md",
+    "English/雅思/写作/Task2/结论段句型带练.md",
+    "English/雅思/写作/Task2/结论段讲解.md",
+    "English/雅思/写作/Task2/主体段写作方法讲解：衔接手段.md",
+    "English/雅思/写作/Task2/主体段论证方法讲解.md",
+    "English/雅思/写作/Task2/开头段讲解.md",
+    "English/雅思/写作/Task2/开头段.md",
+    "English/雅思/写作/Task2/审题 & 列提纲讲解.md",
     "English/雅思/口语/Part2/题库/运动与活动类/户外运动.md",
+    "English/雅思/口语/Part2/题库/经历类/聚会.md",
     "English/雅思/口语/Part2/题库/经历类/转行.md",
     "English/雅思/口语/Part2/题库/人物类/值得敬佩的家人&成长中的引导者.md",
     "English/雅思/口语/Part2/题库/运动与活动类",
@@ -192,18 +201,9 @@
     "English/雅思/阅读/题型",
     "English/雅思/阅读/填选项解题方法.md",
     "English/雅思/阅读/判断题解题方法.md",
-    "English/雅思/阅读/判断题关键能力：基于判断点下判断.md",
-    "English/雅思/阅读/填词题.md",
-    "English/雅思/阅读/填词题解题方法.md",
     "English/雅思/阅读/题型/images/mf1.png",
     "English/雅思/阅读/题型/images/se1.png",
-    "English/雅思/阅读/同义替换.md",
-    "English/雅思/阅读/易错词汇.md",
-    "English/雅思/阅读/阅读句子结构.md",
     "Catalog.base",
-    "IT/Programming/Frontend/Browser.md",
-    "IT/Programming/go/[]Struct vs []*Struct.md",
-    "IT/Programming/go/go-zero.md",
     "English/雅思/阅读/题型/images/d7.jpeg",
     "English/雅思/阅读/题型/images/d6.jpeg",
     "English/雅思/阅读/题型/images/c5.jpeg",
