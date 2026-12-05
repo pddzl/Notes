@@ -231,7 +231,6 @@
 | 积极消极     | It is observed that ...                                          |
 | 利弊比较     | It is widely believed that ...                                   |
 | 原因、措施、影响 | In recent years, ... has become an increasingly important issue. |
-| 双问题型     | Nowadays, ... has become a growing concern in many societies.    |
 
 ### 改写题目的常见方法
 

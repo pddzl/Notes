@@ -4,16 +4,16 @@
     "type": "split",
     "children": [
       {
-        "id": "a0af823cff97bfd7",
+        "id": "fb3934b97dfca56e",
         "type": "tabs",
         "children": [
           {
-            "id": "fe6bc9b0047433d3",
+            "id": "9bdb5ad14e254c91",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "English/雅思/写作/Task2/README.md",
+                "file": "English/雅思/口语/Part3/README.md",
                 "mode": "source",
                 "source": false
               },
@@ -142,7 +142,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "English/雅思/写作/Task2/README.md",
+                "file": "English/雅思/口语/Part3/README.md",
                 "followCursor": true,
                 "showSearch": false,
                 "searchQuery": ""
@@ -169,16 +169,20 @@
       "command-palette:Open command palette": false
     }
   },
-  "active": "fe6bc9b0047433d3",
+  "active": "9bdb5ad14e254c91",
   "lastOpenFiles": [
-    "English/雅思/写作/Task2/开头段讲解 - 常见同义替换词表.md",
+    "English/雅思/口语/Part3/口语句型.md",
+    "English/雅思/口语/Part3/README.md",
+    "English/雅思/口语/Part3/Part 3 答题方法.md",
+    "English/雅思/口语/100组日常口语词 vs 正式表达.md",
     "English/雅思/写作/Task2/README.md",
+    "English/雅思/写作/Task2/开头段讲解.md",
+    "English/雅思/写作/Task2/开头段.md",
+    "English/雅思/写作/Task2/开头段讲解 - 常见同义替换词表.md",
     "English/雅思/写作/Task2/结论段句型带练.md",
     "English/雅思/写作/Task2/结论段讲解.md",
     "English/雅思/写作/Task2/主体段写作方法讲解：衔接手段.md",
     "English/雅思/写作/Task2/主体段论证方法讲解.md",
-    "English/雅思/写作/Task2/开头段讲解.md",
-    "English/雅思/写作/Task2/开头段.md",
     "English/雅思/写作/Task2/审题 & 列提纲讲解.md",
     "English/雅思/口语/Part2/题库/运动与活动类/户外运动.md",
     "English/雅思/口语/Part2/题库/经历类/聚会.md",
@@ -194,13 +198,9 @@
     "English/雅思/阅读/题型/小标题.md",
     "English/雅思/阅读/题型/段落配对.md",
     "English/雅思/阅读/题型/名词配对.md",
-    "English/雅思/阅读/篇章策略.md",
-    "English/雅思/阅读/题型/句子配对.md",
     "images",
     "English/雅思/阅读/题型/images/mi1.jpeg",
     "English/雅思/阅读/题型",
-    "English/雅思/阅读/填选项解题方法.md",
-    "English/雅思/阅读/判断题解题方法.md",
     "English/雅思/阅读/题型/images/mf1.png",
     "English/雅思/阅读/题型/images/se1.png",
     "Catalog.base",
