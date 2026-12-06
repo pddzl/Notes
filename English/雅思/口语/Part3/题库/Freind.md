@@ -3,33 +3,21 @@
 - **Topic:** Friends & Social Relationships
 - **Question Type:** Opinion + Effects
 
-### Memory Map
+### Outline
 
-**Opinion:** Yes, having just a few friends might limit our horizons.
+观点：会限制 might limit
+- 原因：拓宽视野 broaden perspectives，不同信息和观点 diverse information and viewpoints
+- 举例：更多成长机会 more opportunities for growth，不同职业路径 different career paths、新爱好 new hobbies
 
-**Reason 1: Different perspectives**
+总结：新体验和个人发展 new experiences and personal development
 
-- Interacting with others
-- Broaden our perspectives
-- Diverse information and viewpoints
-- Learn and grow
+### Chinese
 
-**Reason 2: more opportunities**
-
-- A larger social circle
-- More opportunities for growth
-- New jobs / Activities
-
-**Example:**
-
-- Hear about different career paths or hobbies
-- Discover things we wouldn't know otherwise
-
-**Conclusion:** More social connections can bring new experiences and personal development.
-
-### Keywords
-
-`Few friends → Limited horizons → Different perspectives → Diverse information → Larger social circle → More opportunities → Career paths → New experiences → Personal development`
+1. 朋友太少可能会限制我们的视野，因为与他人互动能拓宽我们的视角
+2. 朋友可以带来多样化的信息和观点，帮助我们学习和成长
+3. 更大的社交圈提供更多成长机会，比如新工作或新活动
+4. 例如，如果朋友多，你可能会听说一些原本不知道的职业路径或爱好
+5. 这能带来新的体验和个人发展
 
 ### Full Answer
 

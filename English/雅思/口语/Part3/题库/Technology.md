@@ -3,24 +3,23 @@
 - **Topic:** Technology & Inventions
 - **Question Type:** Opinion + Advantages & Disadvantages
 
-### Memory Map
+### Outline
 
-**Opinion:** Not all inventions are beneficial.
+观点：不是所有发明都有益 not all inventions bring benefits
+- 负面影响 negative effects
+- 举例：
+	- 智能手机 smartphones：屏幕时间过长 too much screen time、隔绝现实互动 isolate from real-life interactions
+	- 塑料制品 plastic products：污染环境 cause pollution
 
-**Example 1: Smartphones**
+总结：权衡利弊 think about both the good and bad sides
 
-- Positive: Easier communication
-- Negative: Too much screen time / Isolation
+### Chinese
 
-**Example 2: Plastic products**
-
-- Negative: Environmental harm / Pollution
-
-**Conclusion:** Consider both good and bad sides before widespread use.
-
-### Keywords
-
-`Not all → Smartphones → Communication → Screen time → Isolation → Plastic → Pollution → Both sides`
+1. 并非所有发明都给世界带来好处
+2. 有些发明可能产生负面影响
+3. 例如，智能手机虽然让沟通更便捷，但也会导致屏幕时间过长，并可能让人与现实互动隔绝
+4. 同样，一些新技术可能危害环境，比如造成污染的塑料制品
+5. 在发明被广泛使用之前，重要的是要权衡它的利弊
 
 ### Full Answer
 
@@ -33,28 +32,23 @@ Not all inventions bring benefits to our world. Some can have negative effects. 
 - **Topic:** Technology & Communication
 - **Question Type:** Opinion + Advantages & Disadvantages
 
-### Memory Map
+### Outline
 
-**Opinion:** Yes — technology makes communication easier and more convenient.
+观点：有帮助 does help
+- 社交媒体、通讯软件 social media, messaging apps；保持联系 stay in touch
+- 分享照片、视频、消息 share photos, videos, and messages；感觉更亲近 feel more connected
+- 转折：屏幕时间过长 too much screen time；面对面交流尴尬 face-to-face conversations a bit awkward
 
-**Positive effects:**
+总结：更方便、更频繁 more convenient and frequent
 
-- Social media / Messaging apps
-- Stay in touch with friends and family
-- Even if they live far away
-- Share photos, videos and messages instantly
-- Feel more connected
+### Chinese
 
-**Negative effects:**
-
-- Too much screen time
-- Face-to-face conversations -> Sometimes feel awkward
-
-**Conclusion:** Communication has become more convenient and frequent.
-
-### Keywords
-
-`Technology → Social media → Stay in touch → Far away → Share instantly → Connected → Screen time → Awkward → Convenient`
+1. 科技确实在很多方面帮助人们更好地交流
+2. 例如，社交媒体和通讯软件让与朋友家人保持联系变得容易，即使他们住得很远
+3. 你可以即时分享照片、视频和消息
+4. 这让人们感觉更亲近，尤其是无法见面的时候
+5. 不过，有时屏幕时间过长也会让面对面交流变得有些尴尬
+6. 总的来说，科技让交流变得更方便、更频繁
 
 ### Full Answer
 
@@ -74,28 +68,24 @@ Overall, technology has made communication more convenient and frequent.
 - **Topic:** Technology & Traditional Crafts
 - **Question Type:** Changes + Effects + Advantages & Disadvantages
 
-### Memory Map
+### Outline
 
-**General Idea:** Modern technology has brought both positive and negative changes to the handicraft industry.
+观点：多方面改变 changed in several ways
 
-**Positive effects:**
+- 积极影响：
+    - 网络销售 sell products online；扩大受众 reach a wider audience
+    - 工具改进 tools improved；生产高效 production process faster and more efficient
+- 消极影响：传统方法和个人特色流失 loss of traditional methods and personal touch
 
-- Online sales
-- Reach a wider audience
-- Improved tools and machines
-- Faster and more efficient production
+总结：仍重视手工制品 still value handmade items
 
-**Negative effects:**
+### Chinese
 
-- Loss of traditional methods
-- Less personal touch
-- Handicrafts may lose some of their uniqueness
-
-**Conclusion:** People still value handmade items for their quality and special connection.
-
-### Keywords
-
-`Modern technology → Online sales → Wider audience → Better tools → Faster production → Traditional methods → Personal touch → Handmade value`
+1. 现代科技在几个方面改变了手工业
+2. 例如，它让手工艺人更容易在网上销售产品，触达更广泛的受众
+3. 工具和机器也得到了改进，让生产过程更快、更高效
+4. 然而，这有时会导致传统方法和个人特色的流失，而这些正是手工艺品的独特之处
+5. 尽管有这些变化，许多人仍然因为手工制品的品质和特殊情感而重视它们
 
 ### Full Answer
 
