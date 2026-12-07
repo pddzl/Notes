@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "English/雅思/听力/README.md",
+                "file": "English/雅思/听力/地图题.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "README"
+              "title": "地图题"
             }
           }
         ]
@@ -142,7 +142,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "English/雅思/听力/README.md",
+                "file": "English/雅思/听力/地图题.md",
                 "followCursor": true,
                 "showSearch": false,
                 "searchQuery": ""
@@ -169,8 +169,14 @@
       "command-palette:Open command palette": false
     }
   },
-  "active": "6721eeaf1fbd2efb",
+  "active": "c7cbc66fc75734d1",
   "lastOpenFiles": [
+    "English/雅思/听力/重点单词 & 词组.md",
+    "English/雅思/听力/填空题解题方法课.md",
+    "English/雅思/听力/匹配题解题方法讲解.md",
+    "English/雅思/听力/Part 1填空题真题带练课.md",
+    "English/雅思/听力/地图题.md",
+    "English/雅思/听力/README.md",
     "English/雅思/口语/Part3/README.md",
     "English/雅思/口语/Part3/题库/Technology.md",
     "English/雅思/口语/Part3/题库/Freind.md",
@@ -191,12 +197,6 @@
     "English/语法体系/词法/实词/README.md",
     "English/语法体系/句法/README.md",
     "English/语法体系/词法/实词/it的用法.md",
-    "English/语法体系/词法/实词/数词.md",
-    "English/语法体系/词法/虚词/连词.md",
-    "English/语法体系/句法/间接引语.md",
-    "English/语法体系/句法/主谓一致.md",
-    "English/语法体系/句法/四大基本句式/感叹句.md",
-    "English/语法体系/句法/四大基本句式/祈使句.md",
     "English/语法体系/句法/四大基本句式",
     "English/语法体系/句法/五大特殊句式",
     "English/雅思/口语/Part3/题库",
