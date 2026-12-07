@@ -4,39 +4,24 @@
     "type": "split",
     "children": [
       {
-        "id": "fb3934b97dfca56e",
+        "id": "71e86d22339d1005",
         "type": "tabs",
         "children": [
           {
-            "id": "03e5481fade6fac0",
+            "id": "c7cbc66fc75734d1",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "English/雅思/口语/Part3/README.md",
+                "file": "English/雅思/听力/README.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
               "title": "README"
             }
-          },
-          {
-            "id": "acc9ba7fdf1601a4",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "English/雅思/口语/Part3/题库/Education.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "Education"
-            }
           }
-        ],
-        "currentTab": 1
+        ]
       }
     ],
     "direction": "vertical"
@@ -157,7 +142,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "English/雅思/口语/Part3/题库/Education.md",
+                "file": "English/雅思/听力/README.md",
                 "followCursor": true,
                 "showSearch": false,
                 "searchQuery": ""
@@ -184,8 +169,12 @@
       "command-palette:Open command palette": false
     }
   },
-  "active": "acc9ba7fdf1601a4",
+  "active": "6721eeaf1fbd2efb",
   "lastOpenFiles": [
+    "English/雅思/口语/Part3/README.md",
+    "English/雅思/口语/Part3/题库/Technology.md",
+    "English/雅思/口语/Part3/题库/Freind.md",
+    "English/雅思/口语/Part3/题库/Education.md",
     "English/语法体系/句法/三大结构/复合句/名词性从句/README.md",
     "English/语法体系/句法/三大结构/复合句/README.md",
     "English/语法体系/词法/虚词/疑问词/README.md",
@@ -208,11 +197,7 @@
     "English/语法体系/句法/主谓一致.md",
     "English/语法体系/句法/四大基本句式/感叹句.md",
     "English/语法体系/句法/四大基本句式/祈使句.md",
-    "English/语法体系/句法/四大基本句式/疑问句.md",
-    "English/语法体系/句法/四大基本句式/陈述句.md",
-    "English/语法体系/句法/四大基本句式/README.md",
     "English/语法体系/句法/四大基本句式",
-    "English/语法体系/句法/五大特殊句式/虚拟语气.md",
     "English/语法体系/句法/五大特殊句式",
     "English/雅思/口语/Part3/题库",
     "English/雅思/口语/Part2/题库/运动与活动类",
