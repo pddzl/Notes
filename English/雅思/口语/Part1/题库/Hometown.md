@@ -1,8 +1,10 @@
 ## Q1. Where is your hometown?
 
+```text
 My hometown is Yangzhou, a city in Jiangsu Province, in eastern China. It's quite a beautiful city with a long history. It's also well-known for its traditional food and beautiful scenery.
+```
 
-记忆词：
+Key words:
 
 - Yangzhou
 - Jiangsu Province
@@ -13,9 +15,11 @@ My hometown is Yangzhou, a city in Jiangsu Province, in eastern China. It's quit
 
 ## Q2. Do you like your hometown?
 
+```text
 Yes, definitely. I've spent a lot of time there, so I have many good memories of the place. I especially like its relaxed lifestyle and the local food.
+```
 
-记忆词：
+Key words:
 
 - definitely
 - spent a lot of time there
@@ -25,9 +29,11 @@ Yes, definitely. I've spent a lot of time there, so I have many good memories of
 
 ## Q3. What is your hometown famous for?
 
+```text
 I think it's mainly famous for its traditional food and historical attractions. For example, Yangzhou fried rice is quite popular, and there's also a famous scenic area called Slender West Lake. It attracts quite a lot of tourists.
+```
 
-记忆词：
+Key words:
 
 - traditional food
 - historical attractions
@@ -37,9 +43,11 @@ I think it's mainly famous for its traditional food and historical attractions. 
 
 ## Q4. Has your hometown changed much in recent years?
 
+```text
 Yes, quite a lot. There are more modern buildings, shopping malls and better public facilities than before. I think the city has become more convenient to live in, while still keeping its traditional character.
+```
 
-记忆词：
+Key words:
 
 - quite a lot
 - modern buildings
@@ -50,9 +58,11 @@ Yes, quite a lot. There are more modern buildings, shopping malls and better pub
 
 ## Q5. What do you like most about your hometown?
 
+```text
 I would say it's the atmosphere. Life there is relatively slow-paced, so people don't seem to be in such a hurry all the time. I also really enjoy the local food.
+```
 
-记忆词：
+Key words:
 
 - atmosphere
 - slow-paced
@@ -61,9 +71,11 @@ I would say it's the atmosphere. Life there is relatively slow-paced, so people 
 
 ## Q6. Would you like to live in your hometown in the future?
 
+```text
 Maybe, but I'm not sure. I have a strong connection with my hometown because I grew up there. However, I'd probably prefer to live in a bigger city for better career opportunities.
+```
 
-记忆词：
+Key words:
 
 - maybe
 - strong connection
@@ -73,9 +85,11 @@ Maybe, but I'm not sure. I have a strong connection with my hometown because I g
 
 ## Q7. Is your hometown a good place for young people?
 
+```text
 I think it's a good place for people who prefer a relaxed lifestyle. However, compared with bigger cities, there might be fewer job opportunities, especially in the IT industry. So some young people may prefer to move elsewhere.
+```
 
-记忆词：
+Key words:
 
 - relaxed lifestyle
 - compared with bigger cities
@@ -85,9 +99,11 @@ I think it's a good place for people who prefer a relaxed lifestyle. However, co
 
 ## Q8. Do you think you will stay in your hometown for a long time?
 
+```text
 Probably not, at least not for now. I'm currently living in Wuxi, and I'd also like to explore opportunities in bigger cities in the future. I think there are more possibilities for career development there.
+```
 
-记忆词：
+Key words:
 
 - probably not
 - currently living in Wuxi
@@ -96,7 +112,6 @@ Probably not, at least not for now. I'm currently living in Wuxi, and I'd also l
 - career development
 
 ## Map Keywords
-
 
 Background
 

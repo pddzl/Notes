@@ -285,7 +285,7 @@ Not very well, to be honest. We sometimes say hello when we meet in the lift or 
 - quite normal
 - modern cities
 
-## memory keywords
+## Memory keywords
 
 1. Location & Background — 位置与基本情况
 
