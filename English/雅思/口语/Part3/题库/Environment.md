@@ -57,3 +57,32 @@ Yes, tourism can cause environmental damage. For example, when too many tourists
 ```
 Public parks are really important in cities. They give people a place to relax and enjoy nature, which can help reduce stress. Parks also provide areas for exercise and outdoor activities, like jogging or playing sports. This is especially useful for families with children who need a safe place to play. Additionally, parks improve the air quality and make the city look more beautiful. Without public parks, cities would be less enjoyable and more stressful places to live.
 ```
+
+## Q3. What kind of people like to visit natural places?
+
+- **Topic:** People & Nature
+- **Question Type:** Description + Reasons
+
+### Outline
+
+观点：喜欢宁静的人 those who enjoy the peace and quiet
+- 原因：从忙碌生活中解脱 break from busy lives
+- 举例：
+    - 工作压力大的人 people with high work pressure：远离日常压力 getaway from daily stress
+    - 户外爱好者 outdoor activities lovers：逃离喧嚣 escape the noise and hustle
+
+总结：在自然中放松身心、远离城市喧嚣 relax and recharge, escape the noise of city life
+
+### Chinese
+
+1. 喜欢去自然场所的人通常是那些享受宁静的人
+2. 他们可能是想从忙碌的生活中抽身休息一下
+3. 例如，工作压力大的人发现大自然是摆脱日常压力的绝佳去处
+4. 在自然中散步既能锻炼身体，也能放松身心
+5. 此外，许多热爱户外活动的人，比如在公园里徒步或骑行的人，很珍惜逃离城市喧嚣的机会
+
+### Full answer
+
+```
+People who like to visit natural places are often those who enjoy the peace and quiet. They might be looking for a break from their busy lives. For example, people with high work pressure find that nature is a perfect getaway from daily stress. Nature walks provide both exercise and relaxation. Also, many people who love outdoor activities, such as hiking or cycling in parks, appreciate the chance to escape the noise and hustle of city life.
+```
