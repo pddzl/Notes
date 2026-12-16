@@ -334,7 +334,7 @@
   - [Architecture.md](IT/Monitor/VictoriaMetrics/Architecture.md)
 - Zabbix
   - [Architecture.md](IT/Monitor/Zabbix/Architecture.md)
-  - [notification.md](IT/Monitor/Zabbix/notification.md)
+  - [notification.md](Notification.md)
   - [permission.md](IT/Monitor/Zabbix/permission.md)
 
 </details>

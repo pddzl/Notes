@@ -1,4 +1,4 @@
-In Zabbix, the **notification workflow** is separate from the permission workflow you described above.
+In `Zabbix`, the **notification workflow** is separate from the permission workflow you described above.
 
 The simplest mental model is:
 
