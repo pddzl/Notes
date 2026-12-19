@@ -66,6 +66,7 @@ Public parks are really important in cities. They give people a place to relax a
 ### Outline
 
 观点：喜欢宁静的人 those who enjoy the peace and quiet
+
 - 原因：从忙碌生活中解脱 break from busy lives
 - 举例：
     - 工作压力大的人 people with high work pressure：远离日常压力 getaway from daily stress
@@ -85,4 +86,62 @@ Public parks are really important in cities. They give people a place to relax a
 
 ```
 People who like to visit natural places are often those who enjoy the peace and quiet. They might be looking for a break from their busy lives. For example, people with high work pressure find that nature is a perfect getaway from daily stress. Nature walks provide both exercise and relaxation. Also, many people who love outdoor activities, such as hiking or cycling in parks, appreciate the chance to escape the noise and hustle of city life.
+```
+
+## Q4. Why are most children interested in wild animals?
+
+- **Topic:** Children & Wildlife
+- **Question Type:** Reasons + Examples
+
+### Outline
+
+观点：天生好奇、被吸引 naturally curious, fascinated
+
+- 与日常生活不同 different from everyday life；令人兴奋、神秘 exciting, mysterious
+- 举例：大象体型、猎豹速度 size of an elephant, speed of a cheetah
+- 故事电影中出现 appear in stories and movies
+
+总结：有趣且有教育意义 fun and educational，理解周围世界 understand the world around them
+
+### Chinese
+
+1. 孩子们天生对野生动物充满好奇，并被它们深深吸引
+2. 这些动物与他们在日常生活中看到的动物不同，因此显得既令人兴奋又充满神秘感
+3. 例如，孩子可能会惊叹于大象的体型或猎豹的速度
+4. 野生动物也出现在许多故事和电影中，这让它们更有吸引力
+5. 此外，了解这些动物既有趣又有教育意义，能帮助孩子理解周围的世界
+
+### Full answer
+
+```
+Children are naturally curious and fascinated by wild animals. These animals are different from what they see in their everyday life, which makes them exciting and mysterious. For example, a child might be amazed by the size of an elephant or the speed of a cheetah. Wild animals also appear in many stories and movies, making them even more appealing. Additionally, learning about these creatures can be both fun and educational, as it helps children understand the world around them.
+```
+
+## Q5. How do rivers or lakes affect local tourism?
+
+- **Topic:** Water & Tourism
+- **Question Type:** Effects / Benefits
+
+### Outline
+
+观点：有很大影响 big impact
+
+- 提供活动机会 provide opportunities
+    - 举例：划船 boating、钓鱼 fishing、游泳 swimming
+- 提升整体风貌 improve the overall look
+- 支持本地商业 support local businesses
+    - 举例：租船 boat rentals、餐馆 restaurants
+
+### Chinese
+
+1. 河流和湖泊对当地旅游业有很大影响
+2. 它们为各种活动提供机会，比如划船、钓鱼和游泳，吸引许多游客
+3. 例如，美丽的湖泊是家庭度过周末的理想场所，可以亲近水域、野餐
+4. 此外，这些自然景观改善了当地的整体风貌，让这个地区对游客更有吸引力
+5. 河流和湖泊的存在也有助于支持本地商业，比如租船和餐馆，带来更多顾客
+
+### Full answer
+
+```
+Rivers and lakes can have a big impact on local tourism. They provide opportunities for various activities like boating, fishing, and swimming, which attract many visitors. For example, a beautiful lake can be a perfect spot for families to spend a weekend, enjoying the water and having picnics. Additionally, these natural features improve the overall look of the area, making it more appealing to tourists. The presence of rivers and lakes also helps to support local businesses, such as boat rentals and restaurants, by bringing in more customers.
 ```
