@@ -23,10 +23,7 @@
 
 ### Full answer
 
-```
 Yes, tourism can cause environmental damage. For example, when too many tourists visit a place, it can lead to more waste and pollution. Also, building hotels and other facilities often means cutting down trees and destroying natural habitats. This can harm local wildlife and plants. Additionally, the increased use of cars and boats for transportation can increase air and water pollution. It's important to find a balance between enjoying nature and protecting it.
-```
-
 
 ## Q2. Is it necessary to have public parks in cities?
 
@@ -54,9 +51,7 @@ Yes, tourism can cause environmental damage. For example, when too many tourists
 
 ### Full answer
 
-```
 Public parks are really important in cities. They give people a place to relax and enjoy nature, which can help reduce stress. Parks also provide areas for exercise and outdoor activities, like jogging or playing sports. This is especially useful for families with children who need a safe place to play. Additionally, parks improve the air quality and make the city look more beautiful. Without public parks, cities would be less enjoyable and more stressful places to live.
-```
 
 ## Q3. What kind of people like to visit natural places?
 
@@ -84,9 +79,7 @@ Public parks are really important in cities. They give people a place to relax a
 
 ### Full answer
 
-```
 People who like to visit natural places are often those who enjoy the peace and quiet. They might be looking for a break from their busy lives. For example, people with high work pressure find that nature is a perfect getaway from daily stress. Nature walks provide both exercise and relaxation. Also, many people who love outdoor activities, such as hiking or cycling in parks, appreciate the chance to escape the noise and hustle of city life.
-```
 
 ## Q4. Why are most children interested in wild animals?
 
@@ -113,9 +106,7 @@ People who like to visit natural places are often those who enjoy the peace and 
 
 ### Full answer
 
-```
 Children are naturally curious and fascinated by wild animals. These animals are different from what they see in their everyday life, which makes them exciting and mysterious. For example, a child might be amazed by the size of an elephant or the speed of a cheetah. Wild animals also appear in many stories and movies, making them even more appealing. Additionally, learning about these creatures can be both fun and educational, as it helps children understand the world around them.
-```
 
 ## Q5. How do rivers or lakes affect local tourism?
 
@@ -142,9 +133,7 @@ Children are naturally curious and fascinated by wild animals. These animals are
 
 ### Full answer
 
-```
 Rivers and lakes can have a big impact on local tourism. They provide opportunities for various activities like boating, fishing, and swimming, which attract many visitors. For example, a beautiful lake can be a perfect spot for families to spend a weekend, enjoying the water and having picnics. Additionally, these natural features improve the overall look of the area, making it more appealing to tourists. The presence of rivers and lakes also helps to support local businesses, such as boat rentals and restaurants, by bringing in more customers.
-```
 
 ## Q6. What are the differences between a garden and a natural area?
 
@@ -172,6 +161,4 @@ Rivers and lakes can have a big impact on local tourism. They provide opportunit
 
 ### Full answer
 
-```
 A garden and a natural area have some key differences. A garden is usually designed and maintained by people, with specific plants and flowers arranged in a planned way. It often has paths, benches, and other features for visitors to enjoy. On the other hand, a natural area is not managed by humans; it grows and changes on its own. You might find a mix of plants, trees, and wildlife there. In a garden, everything is more organized and controlled, while in a natural area, things are wild and free.
-```
