@@ -4,47 +4,31 @@
 
 ## 1. Overview
 
-Zabbix is an enterprise-grade open-source monitoring platform used to monitor:
+`Zabbix` is an enterprise-grade open-source monitoring platform used to monitor:
 
 - Linux and Windows servers
-    
 - Network devices (switches, routers, firewalls)
-    
 - Virtualization platforms (VMware, Hyper-V)
-    
 - Databases (MySQL, PostgreSQL, Oracle)
-    
 - Middleware and applications
-    
 - Web services and APIs
-    
 - Cloud infrastructure
-    
 - Business services and application availability
-    
 
-Zabbix uses a centralized monitoring architecture. Its core components are:
+`Zabbix` uses a centralized monitoring architecture. Its core components are:
 
-1. **Zabbix Server** – Central monitoring and event-processing engine.
-    
-2. **Zabbix Proxy** – Distributed data collection and buffering.
-    
-3. **Zabbix Agent** – Collects metrics from monitored hosts.
-    
-4. **Zabbix Agent 2** – Extensible agent with a plugin architecture.
-    
-5. **Database** – Stores configuration, history, trends and events.
-    
-6. **Web Frontend** – Provides the management interface and visualization.
-    
-7. **Zabbix Web Service** – Generates scheduled PDF reports.
-    
+1. `Zabbix Server` – Central monitoring and event-processing engine.
+2. `Zabbix Proxy` – Distributed data collection and buffering.
+3. `Zabbix Agent` – Collects metrics from monitored hosts.
+4. `Zabbix Agent 2` – Extensible agent with a plugin architecture.
+5. `Database` – Stores configuration, history, trends and events.
+6. `Web Frontend` – Provides the management interface and visualization.
+7. `Zabbix Web Service` – Generates scheduled PDF reports.
 
 ### 1.1 Overall architecture
 
 ```mermaid
 flowchart TB
-    USER["Administrator / SRE"]
     WEB["Web Frontend<br/>Nginx / Apache + PHP"]
     SERVER["Zabbix Server<br/>Monitoring & Event Engine"]
     DB[("Zabbix Database<br/>MySQL / PostgreSQL")]
@@ -56,7 +40,6 @@ flowchart TB
     IPMI["IPMI Devices"]
     API["External APIs / Services"]
 
-    USER --> WEB
     WEB <--> DB
     SERVER <--> DB
     WEB <-->|API / Requests| SERVER
@@ -75,19 +58,12 @@ flowchart TB
 The main architecture follows this principle:
 
 - Agents and proxies collect monitoring data.
-    
 - The Zabbix Server processes monitoring data and evaluates triggers.
-    
 - The database stores monitoring and configuration information.
-    
 - The frontend provides access to monitoring information.
-    
 - Notification mechanisms deliver alerts to administrators.
-    
 
 Official documentation: [https://www.zabbix.com/documentation/7.0/en/manual/introduction](https://www.zabbix.com/documentation/7.0/en/manual/introduction)
-
----
 
 ## 2. Core Components
 
@@ -146,15 +122,10 @@ Zabbix Proxy is an optional component that collects monitoring data on behalf of
 It is particularly useful in:
 
 - Distributed enterprise environments
-    
 - Remote offices and branches
-    
 - Different network segments
-    
 - Data centers with restricted connectivity
-    
 - Large-scale monitoring environments
-    
 
 #### Main responsibilities
 
@@ -193,17 +164,11 @@ flowchart TB
 #### Proxy data flow
 
 1. Zabbix Server sends monitoring configuration to Proxy.
-    
 2. Proxy receives and caches the configuration.
-    
 3. Proxy collects metrics from monitored devices.
-    
 4. Proxy temporarily buffers the collected data.
-    
 5. Proxy sends collected data to Zabbix Server.
-    
 6. Server processes the received values and stores them in its database.
-    
 
 #### Proxy buffering in Zabbix 7.0
 
@@ -248,9 +213,7 @@ Typical monitoring metrics include:
 Agent communication supports two monitoring modes:
 
 - Passive checks
-    
 - Active checks
-    
 
 These modes have different communication directions and firewall requirements.
 
@@ -278,13 +241,9 @@ The database is the persistent storage layer of Zabbix.
 Supported database platforms include:
 
 - MySQL
-    
 - MariaDB
-    
 - PostgreSQL
-    
 - Oracle (for supported configurations)
-    
 
 The database stores:
 
@@ -322,13 +281,9 @@ The database stores:
 **Important database concepts:**
 
 - History stores detailed monitoring values.
-    
 - Trends store hourly aggregated numeric data.
-    
 - Events record monitoring state changes.
-    
 - Housekeeping removes data according to retention policies.
-    
 
 Database performance is especially important for large monitoring environments.
 
@@ -357,23 +312,14 @@ Zabbix Frontend
 Main responsibilities:
 
 - Host and template management
-    
 - Item and trigger configuration
-    
 - Dashboard visualization
-    
 - Latest data
-    
 - Problem management
-    
 - Alert and action configuration
-    
 - User management
-    
 - Graphs and reports
-    
 - Zabbix API access
-    
 
 The frontend is not the monitoring engine. The actual monitoring and event processing are performed by Zabbix Server.
 
@@ -384,8 +330,6 @@ Zabbix Web Service is an additional component used for scheduled report generati
 It works with the Zabbix Server reporting processes and a browser engine to generate PDF reports.
 
 It is not required for basic monitoring.
-
----
 
 ## 3. Monitoring Communication Modes
 
@@ -422,13 +366,9 @@ Zabbix Server
 Characteristics:
 
 - Server/Proxy initiates the connection.
-    
 - Agent listens for incoming requests.
-    
 - Default Agent port: TCP 10050.
-    
 - Requires inbound connectivity from Server/Proxy to Agent.
-    
 
 Typical configuration:
 
@@ -458,15 +398,10 @@ sequenceDiagram
 Characteristics:
 
 - Agent initiates the connection.
-    
 - Agent requests monitoring configuration.
-    
 - Agent collects and sends metrics periodically.
-    
 - Default Server/Proxy port: TCP 10051.
-    
 - Useful when monitored hosts are behind firewalls or NAT.
-    
 
 Typical configuration:
 
@@ -488,8 +423,6 @@ Hostname=linux-server-01
 |Suitable for|Directly accessible hosts|Restricted network environments|
 
 **Practical recommendation:** Active checks are often easier to deploy across firewalls because monitored hosts only need outbound connectivity to the Server or Proxy.
-
----
 
 ## 4. Network Ports
 
@@ -522,8 +455,6 @@ The following are default ports. Actual ports can be changed in configuration.
 |Server|Java Gateway|10052|Java monitoring|
 
 Firewall rules must reflect the selected active/passive communication modes.
-
----
 
 ## 5. End-to-End Data Flow
 
@@ -591,8 +522,6 @@ flowchart LR
 
 In a small environment, Server can communicate directly with Agents and monitored devices.
 
----
-
 ## 6. Configuration Synchronization
 
 Configuration synchronization is another important part of Zabbix architecture.
@@ -600,19 +529,12 @@ Configuration synchronization is another important part of Zabbix architecture.
 For example, when an administrator creates a new monitoring item:
 
 1. Administrator creates the item through the Web Frontend.
-    
 2. Frontend writes the configuration into the central database.
-    
 3. Zabbix Server reads the updated configuration.
-    
 4. Server updates its in-memory configuration cache.
-    
 5. If the monitored host belongs to a Proxy, Server synchronizes the relevant configuration to that Proxy.
-    
 6. Proxy updates its own configuration cache.
-    
 7. Proxy starts collecting the new monitoring item.
-    
 
 ### Configuration synchronization architecture
 
@@ -658,8 +580,6 @@ zabbix_proxy -R config_cache_reload
 
 Use these commands when you need to reload configuration without restarting the service.
 
----
-
 ## 7. Zabbix Process Architecture
 
 Zabbix Server and Proxy are multi-process applications.
@@ -701,17 +621,11 @@ Each process type handles a specific monitoring function.
 **Important distinctions:**
 
 - `proxy poller` belongs to Server and handles passive Proxy communication.
-    
 - `data sender` belongs to Proxy and sends monitoring data to Server.
-    
 - `history syncer` writes monitoring history to the local database or storage layer.
-    
 - `unreachable poller` handles checks for unavailable hosts/interfaces; its existence does not automatically indicate a problem.
-    
 
 Actual process availability and names should be checked against the exact Zabbix version and configuration.
-
----
 
 ## 8. High Availability and Distributed Architecture
 
@@ -741,17 +655,11 @@ flowchart TB
 Key points:
 
 - One Server node is active at a time.
-    
 - Other nodes remain on standby.
-    
 - Standby nodes monitor the active node.
-    
 - If the active node fails, another node can become active.
-    
 - All nodes use the same central database.
-    
 - Proxies and Agents should use a stable Server address or appropriate HA configuration.
-    
 
 Native Server HA does not automatically provide database HA. Database availability must be designed separately.
 
@@ -784,44 +692,26 @@ Proxy groups help distribute monitored hosts across proxies and provide failover
 Important considerations:
 
 - Proxy group configuration
-    
 - Proxy availability
-    
 - Host reassignment
-    
 - Monitoring load distribution
-    
 - Network connectivity
-    
 - Local buffering and data retention
-    
-
----
 
 ## 9. Performance and Capacity Planning
 
 Zabbix performance depends on several factors:
 
 1. Number of monitored hosts.
-    
 2. Number of monitoring items.
-    
 3. Monitoring intervals.
-    
 4. Number of collected values per second (NVPS).
-    
 5. Preprocessing workload.
-    
 6. Database performance.
-    
 7. History retention.
-    
 8. Proxy communication.
-    
 9. Trigger complexity.
-    
 10. Alert and event processing.
-    
 
 ### 9.1 Important Server processes to monitor
 
@@ -879,210 +769,7 @@ Do not increase process counts blindly. First identify the bottleneck.
 |Network latency|Communication performance|
 |CPU utilization|Host resource utilization|
 |Memory utilization|Memory pressure|
-
----
-
-## 10. Troubleshooting by Architecture Layer
-
-When Zabbix monitoring fails, troubleshoot from the collection layer to the storage and notification layers.
-
-|Layer|Component|Typical problem|What to check|
-|---|---|---|---|
-|Collection|Agent|Agent unavailable|Agent service, port 10050|
-|Collection|SNMP|SNMP timeout|Community, credentials, network|
-|Collection|Poller|Poller overloaded|Busy percentage, process count|
-|Availability|Unreachable poller|Hosts unavailable|Connectivity, timeout, agent logs|
-|Proxy|Data sender|Proxy data delayed|Server connectivity, sender utilization|
-|Proxy|Buffer|Data accumulation|Proxy buffer and local database|
-|Processing|Preprocessing|Processing backlog|Worker utilization|
-|Processing|Trigger|Incorrect problem detection|Trigger expressions and item values|
-|Storage|History syncer|Slow database writes|Database performance and syncer utilization|
-|Storage|Database|Database unavailable|Connection, disk, locks|
-|Configuration|Configuration syncer|Configuration not updated|Cache and Proxy synchronization|
-|Notification|Alerter|Notifications not delivered|Media types, scripts, SMTP|
-|Frontend|PHP / Web Server|UI unavailable|Nginx, Apache, PHP-FPM|
-|Reporting|Web Service|PDF report failure|Web Service and browser engine|
-
-### 10.1 Useful diagnostic commands
-
-Check Server:
-
-```
-systemctl status zabbix-server
-```
-
-Check Proxy:
-
-```
-systemctl status zabbix-proxy
-```
-
-Check Agent:
-
-```
-systemctl status zabbix-agent
-```
-
-Check Agent 2:
-
-```
-systemctl status zabbix-agent2
-```
-
-Check process list:
-
-```
-ps -ef | grep zabbix
-```
-
-Check listening ports:
-
-```
-ss -lntp | grep -E '10050|10051|10052'
-```
-
-Check Server logs:
-
-```
-tail -f /var/log/zabbix/zabbix_server.log
-```
-
-Check Proxy logs:
-
-```
-tail -f /var/log/zabbix/zabbix_proxy.log
-```
-
-Check Agent logs:
-
-```
-tail -f /var/log/zabbix/zabbix_agentd.log
-```
-
-Log locations depend on installation method and configuration.
-
----
-
-## 11. Example Enterprise Deployment Architecture
-
-For a distributed enterprise environment, a typical deployment could look like this:
-
-```mermaid
-flowchart TB
-    subgraph CENTRAL["Central Monitoring Data Center"]
-        WEB["Web Frontend"]
-        SERVER["Zabbix Server HA"]
-        DB[("Central Database HA")]
-        REPORT["Zabbix Web Service"]
-        WEB <--> DB
-        SERVER <--> DB
-        WEB <--> SERVER
-        SERVER <--> REPORT
-    end
-
-    subgraph DC1["Data Center 1"]
-        P1["Zabbix Proxy"]
-        A1["Linux Servers"]
-        A2["Windows Servers"]
-        N1["Network Devices"]
-        P1 <--> A1
-        P1 <--> A2
-        P1 <--> N1
-    end
-
-    subgraph DC2["Data Center 2"]
-        P2["Zabbix Proxy"]
-        A3["Application Servers"]
-        A4["Database Servers"]
-        N2["Network Devices"]
-        P2 <--> A3
-        P2 <--> A4
-        P2 <--> N2
-    end
-
-    subgraph DC3["Remote Office"]
-        P3["Zabbix Proxy"]
-        A5["Local Servers"]
-        N3["Network Devices"]
-        P3 <--> A5
-        P3 <--> N3
-    end
-
-    P1 <--> SERVER
-    P2 <--> SERVER
-    P3 <--> SERVER
-```
-
-### Design considerations
-
-|Component|Design recommendation|
-|---|---|
-|Server|Use HA for critical monitoring platforms|
-|Database|Use database HA and appropriate backup strategy|
-|Proxy|Deploy close to monitored devices|
-|Agent|Prefer active checks for restricted networks when appropriate|
-|Frontend|Use Nginx/Apache with PHP-FPM|
-|Database storage|Use fast storage and appropriate retention|
-|Network|Use secure communication and controlled firewall rules|
-|Monitoring|Monitor Zabbix Server, Proxy and database themselves|
-|Backup|Back up database and configuration files|
-
----
-
-## 12. Key Architecture Concepts to Remember
-
-|Concept|Key takeaway|
-|---|---|
-|Zabbix Server|Central monitoring and event-processing engine|
-|Zabbix Proxy|Distributed collection and data buffering|
-|Zabbix Agent|Collects metrics from monitored hosts|
-|Agent 2|Plugin-based monitoring agent|
-|Database|Stores monitoring and configuration data|
-|Web Frontend|Management and visualization interface|
-|Web Service|Scheduled PDF report generation|
-|Passive Check|Server/Proxy requests data from Agent|
-|Active Check|Agent requests configuration and sends data|
-|Poller|Performs monitoring checks|
-|Trapper|Receives incoming monitoring data|
-|Preprocessing|Transforms and validates monitoring values|
-|History Syncer|Writes history data to storage|
-|Trigger|Evaluates monitoring conditions|
-|Event|Records monitoring state changes|
-|Alerter|Delivers notifications|
-|Housekeeper|Removes expired data|
-
-### The most important data flow
-
-```
-Monitored Device
-       |
-       v
-Zabbix Agent / SNMP / IPMI
-       |
-       v
-Zabbix Proxy (Optional)
-       |
-       v
-Zabbix Server
-       |
-       +---- Preprocessing
-       |
-       +---- Trigger Evaluation
-       |
-       +---- Event Processing
-       |
-       +---- Alert Processing
-       |
-       v
-Central Database
-       |
-       v
-Web Frontend / Dashboard
-```
-
----
-
-## 13. Official Documentation
+## 10. Official Documentation
 
 For detailed technical information, refer to the official Zabbix 7.0 documentation.
 
@@ -1097,7 +784,5 @@ For detailed technical information, refer to the official Zabbix 7.0 documentati
 |Active and Passive Checks|[https://www.zabbix.com/documentation/7.0/en/manual/appendix/items/activepassive](https://www.zabbix.com/documentation/7.0/en/manual/appendix/items/activepassive)|
 |High Availability|[https://www.zabbix.com/documentation/7.0/en/manual/concepts/server/ha](https://www.zabbix.com/documentation/7.0/en/manual/concepts/server/ha)|
 |Proxy Groups|[https://www.zabbix.com/documentation/7.0/en/manual/distributed_monitoring/proxies/ha](https://www.zabbix.com/documentation/7.0/en/manual/distributed_monitoring/proxies/ha)|
-
----
 
 **Document purpose:** This document provides a technical foundation for understanding, deploying, operating and troubleshooting Zabbix 7.0 in enterprise monitoring environments.

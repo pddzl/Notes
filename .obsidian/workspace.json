@@ -4,21 +4,24 @@
     "type": "split",
     "children": [
       {
-        "id": "5e7cc860b8cdc3c0",
+        "id": "3258c03250d3d4ee",
         "type": "tabs",
         "children": [
           {
-            "id": "aa20c71eff705639",
+            "id": "f87b07110392f93a",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "IT/Security/IAM.md",
+                "file": "IT/Monitor/Zabbix/Alert & Notification.md",
                 "mode": "source",
-                "source": false
+                "source": false,
+                "backlinks": null,
+                "propertiesDisplay": null,
+                "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "IAM"
+              "title": "Alert & Notification"
             }
           }
         ]
@@ -142,7 +145,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "IT/Security/IAM.md",
+                "file": "IT/Monitor/Zabbix/Alert & Notification.md",
                 "followCursor": true,
                 "showSearch": false,
                 "searchQuery": ""
@@ -169,8 +172,15 @@
       "command-palette:Open command palette": false
     }
   },
-  "active": "aa20c71eff705639",
+  "active": "f87b07110392f93a",
   "lastOpenFiles": [
+    "IT/Monitor/Zabbix/Architecture.md",
+    "English/phrase.md",
+    "English/synonym.md",
+    "English/雅思/口语/Part3/题库/Money.md",
+    "English/雅思/口语/Part1 old.md",
+    "English/雅思/听力/精听方法.md",
+    "IT/Security/IAM.md",
     "English/雅思/口语/Part3/题库/Culture&Art.md",
     "English/雅思/口语/Part3/题库/Education.md",
     "English/雅思/口语/Part3/题库/Environment.md",
@@ -190,13 +200,6 @@
     "ima-import/IT/Programming/Convention.md",
     "ima-import/IT/OS/Linux/TCP.md",
     "ima-import/IT/OS/Linux/Process.md",
-    "ima-import/IT/OS/Linux/Firewalld.md",
-    "ima-import/IT/OS/Linux/CPU.md",
-    "ima-import/IT/OS/Windows.md",
-    "ima-import/IT/Monitor/prometheus/exporter/node_exporter.md",
-    "ima-import/IT/Monitor/prometheus/exporter/kafka_exporter.md",
-    "ima-import/IT/Monitor/prometheus/avg vs avg_over_time.md",
-    "ima-import/IT/Monitor/prometheus/Install.md",
     "ima-import/English/雅思/阅读/题型/images/se1.png",
     "ima-import/English/语法体系/词法/实词/动词/谓语动词/时态",
     "ima-import/English/语法体系/词法/实词/动词/谓语动词/情态动词",
