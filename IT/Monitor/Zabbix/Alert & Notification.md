@@ -1,7 +1,5 @@
 ## 1. Overall Architecture
 
-The simplest mental model of Zabbix alerting is:
-
 ```
 Metric / Item
      │
@@ -44,17 +42,10 @@ Notification Delivery
 The complete process can be divided into five major stages:
 
 1. **Data Collection:** Items collect monitoring data.
-    
 2. **Problem Detection:** Triggers evaluate the collected data.
-    
 3. **Event Generation:** Trigger state changes generate events.
-    
 4. **Notification Decision:** Actions evaluate events and execute operations.
-    
 5. **Notification Delivery:** Media types deliver messages to recipients.
-    
-
----
 
 ## 2. Item – Collect Monitoring Data
 
@@ -77,8 +68,6 @@ Host
 An Item defines what data Zabbix collects, how it collects it, and how frequently it collects it.
 
 **Important:** An Item normally does not directly send notifications. It provides data for trigger evaluation.
-
----
 
 ## 3. Trigger – Detect Problems
 
@@ -123,8 +112,6 @@ stateDiagram-v2
 
 **Important:** A Trigger detects a problem, but it does not decide who receives a notification.
 
----
-
 ## 4. Event – Record Trigger State Changes
 
 When a Trigger changes state, Zabbix generates an Event.
@@ -143,21 +130,13 @@ OK → PROBLEM
 A Problem Event contains information such as:
 
 - Event ID
-    
 - Event source and object
-    
 - Related Trigger
-    
 - Host information
-    
 - Event name
-    
 - Severity
-    
 - Event timestamp
-    
 - Event value
-    
 
 ### Problem Event vs. Recovery Event
 
@@ -186,8 +165,6 @@ A Recovery Event is associated with the original Problem Event.
 
 **Important:** An Event is a record of something that happened. It is not the notification itself.
 
----
-
 ## 5. Action – Decide What to Do With an Event
 
 An Action defines what Zabbix should do when an event matches its conditions.
@@ -206,7 +183,7 @@ Host Group = Production
 
 The evaluation process:
 
-```
+```mermaid
 flowchart TD
     A["Problem Event"] --> B["Action Conditions"]
     B --> C{"All conditions match?"}
@@ -233,16 +210,14 @@ The available conditions depend on the Action event source and Zabbix configurat
 
 This is one of the most important concepts:
 
-|Trigger|Action|
-|---|---|
-|Detects a problem|Decides what to do|
-|Evaluates monitoring data|Evaluates generated events|
-|Changes state between OK and PROBLEM|Executes operations|
-|Does not determine notification recipients|Defines recipients and delivery behavior|
+| Trigger                                    | Action                                   |
+| ------------------------------------------ | ---------------------------------------- |
+| Detects a problem                          | Decides what to do                       |
+| Evaluates monitoring data                  | Evaluates generated events               |
+| Changes state between OK and PROBLEM       | Executes operations                      |
+| Does not determine notification recipients | Defines recipients and delivery behavior |
 
 **Trigger ≠ Notification.**
-
----
 
 ## 6. Operation – Define What Happens
 
@@ -284,19 +259,12 @@ Zabbix Actions can perform different operations, not just send notifications.
 Examples:
 
 - Send message
-    
 - Remote command
-    
 - Add host to a host group
-    
 - Remove host from a host group
-    
 - Enable or disable host
-    
 
 The available operations depend on the Action type.
-
----
 
 ## 7. User, Media and Media Type – Deliver Notifications
 
@@ -335,17 +303,11 @@ A Media Type defines the delivery mechanism.
 Examples:
 
 - Email
-    
 - SMS
-    
 - Webhook
-    
 - Custom scripts
-    
 - DingTalk integration
-    
 - WeChat integration
-    
 
 For example:
 
@@ -375,8 +337,6 @@ DingTalk Notification
 |Media Type|How Zabbix delivers the message|
 
 **Important:** Configuring a Media Type alone does not mean users will automatically receive notifications. The user must also have an appropriate Media configuration, and the Action operation must select the relevant recipient and media type.
-
----
 
 ## 8. Recovery – Handle Problem Resolution
 
@@ -432,7 +392,7 @@ These operations can be configured separately within an Action.
 
 ### Recovery Workflow
 
-```
+```mermaid
 flowchart TD
     A["Trigger State = PROBLEM"] --> B["Problem Event"]
     B --> C["Action"]
@@ -447,8 +407,6 @@ flowchart TD
 ```
 
 **Important:** A recovery notification is not simply another execution of the original Problem Operation. It is handled through the Action's Recovery Operations.
-
----
 
 ## 9. Complete Example – CPU High Alert
 
@@ -509,7 +467,7 @@ Send only using Media Type: DingTalk
 
 ### Complete Mermaid Flowchart
 
-```
+```mermaid
 flowchart TD
     A["Item: system.cpu.util = 95%"] --> B["Trigger Expression"]
     B --> C{"CPU > 90%?"}
@@ -534,61 +492,3 @@ flowchart TD
     P --> Q["Execute Recovery Operations"]
     Q --> R["Send Recovery Notification"]
 ```
-
----
-
-## 10. Final Mental Model
-
-Remember these responsibilities:
-
-|Component|Key Question|Responsibility|
-|---|---|---|
-|Item|What is the current value?|Collect data|
-|Trigger|Is there a problem?|Detect problems|
-|Event|What happened?|Record state changes|
-|Action|Should Zabbix handle this event?|Evaluate conditions|
-|Operation|What should Zabbix do?|Execute tasks|
-|User|Who receives the notification?|Identify recipients|
-|Media|Where and when can the user receive it?|Define delivery destination and availability|
-|Media Type|How is the notification delivered?|Deliver messages|
-
-### The complete chain
-
-```
-Item
- │
- ▼
-Trigger
- │
- │ State changes
- ▼
-Event
- │
- ▼
-Action
- │
- │ Conditions match
- ▼
-Operation
- │
- │ Recipient + Media Type
- ▼
-User Media
- │
- ▼
-External Notification System
- │
- ▼
-Email / DingTalk / WeChat / SMS / Webhook
-```
-
-### Three things to remember
-
-1. **Trigger detects; Event records.**
-    
-2. **Action decides; Operation executes.**
-    
-3. **User Media + Media Type deliver the notification.**
-    
-
-Once you understand these relationships, the Zabbix alerting architecture becomes much easier to troubleshoot and maintain.

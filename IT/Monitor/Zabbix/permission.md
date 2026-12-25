@@ -1,5 +1,3 @@
-Yes — this is a good architectural model of **Zabbix 7.x permissions**. I would make one important terminology adjustment and simplify it into a model that is easier to use when configuring Zabbix.
-
 ## Zabbix 7.x Permission Model
 
 Think of Zabbix permissions as **two layers**:

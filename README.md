@@ -335,7 +335,7 @@
 - Zabbix
   - [Architecture.md](IT/Monitor/Zabbix/Architecture.md)
   - [notification.md](Alert%20&%20Notification.md)
-  - [permission.md](IT/Monitor/Zabbix/permission.md)
+  - [permission.md](Permission.md)
 
 </details>
 <details>
