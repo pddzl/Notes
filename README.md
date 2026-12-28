@@ -324,12 +324,12 @@
 - [TSDB.md](IT/Monitor/TSDB.md)
 - [监控体系.md](IT/Monitor/监控体系.md)
 - prometheus
-  - [Architecture.md](IT/Monitor/prometheus/Architecture.md)
-  - [avg vs avg_over_time.md](IT/Monitor/prometheus/avg%20vs%20avg_over_time.md)
-  - [Install.md](IT/Monitor/prometheus/Install.md)
+  - [Architecture.md](IT/Monitor/Prometheus/Architecture.md)
+  - [avg vs avg_over_time.md](avg%20vs%20avg_over_time.md)
+  - [Install.md](IT/Monitor/Prometheus/Install.md)
   - exporter
-    - [kafka_exporter.md](IT/Monitor/prometheus/exporter/kafka_exporter.md)
-    - [node_exporter.md](IT/Monitor/prometheus/exporter/node_exporter.md)
+    - [kafka_exporter.md](kafka_exporter.md)
+    - [node_exporter.md](node_exporter.md)
 - VictoriaMetrics
   - [Architecture.md](IT/Monitor/VictoriaMetrics/Architecture.md)
 - Zabbix

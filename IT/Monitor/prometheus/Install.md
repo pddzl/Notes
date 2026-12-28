@@ -1,13 +1,14 @@
 
 ```shell
-mkdir /data/app && cd /data/app
-mv /tmp/prometheus-3.7.2.linux-amd64.tar.gz /data/app && tar -zxv -f prometheus-3.7.2.linux-amd64.tar.gz
+mkdir -p /data/middleware && cd /data/middleware
+mv /tmp/prometheus-3.7.2.linux-amd64.tar.gz /data/middleware && tar -zxv -f prometheus-3.7.2.linux-amd64.tar.gz
 ln -s prometheus-3.7.2.linux-amd64 prometheus
+mkdir /data/middleware/prometheus/data
 ```
 
 ```shell
 useradd --no-create-home --shell /bin/false prometheus
-chown -R prometheus:prometheus /data/app/prometheus*
+chown -R prometheus:prometheus /data/middleware/prometheus*
 touch /etc/systemd/system/prometheus.service
 ```
 
@@ -23,9 +24,9 @@ After=network-online.target
 User=prometheus
 Group=prometheus
 Type=simple
-ExecStart=/data/app/prometheus/prometheus \
-  --config.file=/data/app/prometheus/prometheus.yml \
-  --storage.tsdb.path=/data/app/prometheus/data \
+ExecStart=/data/middleware/prometheus/prometheus \
+  --config.file=/data/middleware/prometheus/prometheus.yml \
+  --storage.tsdb.path=/data/middleware/prometheus/data \
   --web.listen-address=:9090 \
   --web.enable-lifecycle
 
@@ -40,6 +41,7 @@ systemctl daemon-reload && systemctl enable prometheus
 ```
 
 ```shell
+systemctl start prometheus
 journalctl -u prometheus -xe
 ```
 
