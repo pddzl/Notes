@@ -357,11 +357,11 @@
 - Frontend
   - [Browser.md](IT/Programming/Frontend/Browser.md)
 - go
-  - [\[\]Struct vs \[\]*Struct.md](IT/Programming/go/%5B%5DStruct%20vs%20%5B%5D*Struct.md)
-  - [go-zero.md](IT/Programming/go/go-zero.md)
-  - [Structure.md](IT/Programming/go/Structure.md)
-  - [why recommend \[\]*Struct in ORM-like behavior.md](IT/Programming/go/why%20recommend%20%5B%5D*Struct%20in%20ORM-like%20behavior.md)
-  - [执行循序.md](IT/Programming/go/执行循序.md)
+  - [\[\]Struct vs \[\]*Struct.md]([]Struct%20vs%20[]*Struct.md)
+  - [go-zero.md](go-zero.md)
+  - [Structure.md](Structure.md)
+  - [why recommend \[\]*Struct in ORM-like behavior.md](why%20recommend%20[]*Struct%20in%20ORM-like%20behavior.md)
+  - [执行循序.md](执行循序.md)
 - JAVA
   - [DB OP.md](IT/Programming/JAVA/DB%20OP.md)
   - [Memory.md](IT/Programming/JAVA/Memory.md)

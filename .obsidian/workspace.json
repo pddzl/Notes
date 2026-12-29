@@ -4,16 +4,16 @@
     "type": "split",
     "children": [
       {
-        "id": "ac27a54c7ed26eea",
+        "id": "75c4717aedc3d201",
         "type": "tabs",
         "children": [
           {
-            "id": "b19009d212382186",
+            "id": "cdc96ae0a00c1bdb",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "IT/Monitor/Prometheus/Install.md",
+                "file": "IT/Programming/JAVA/JBoss EAP 7.0.6 — JVM Monitoring Guide.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "Install"
+              "title": "JBoss EAP 7.0.6 — JVM Monitoring Guide"
             }
           }
         ]
@@ -145,7 +145,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "IT/Monitor/Prometheus/Install.md",
+                "file": "IT/Programming/JAVA/JBoss EAP 7.0.6 — JVM Monitoring Guide.md",
                 "followCursor": true,
                 "showSearch": false,
                 "searchQuery": ""
@@ -172,8 +172,13 @@
       "command-palette:Open command palette": false
     }
   },
-  "active": "b19009d212382186",
+  "active": "cdc96ae0a00c1bdb",
   "lastOpenFiles": [
+    "IT/Programming/JAVA/JBoss EAP 7.0.6 — JVM 监控指南.md",
+    "IT/Programming/JAVA/JBoss EAP 7.0.6 — JVM Monitoring Guide.md",
+    "IT/Programming/JAVA/JBoss EAP 7.0.6 — JVM Monitoring Guide.md",
+    "IT/Programming/JAVA/two.md",
+    "IT/Monitor/Prometheus/Install.md",
     "English/雅思/听力/精听方法.md",
     "English/雅思/听力/答案词.md",
     "English/雅思/听力/Part 1填空题真题带练课.md",
@@ -195,11 +200,6 @@
     "ima-import/IT/Programming/go/why recommend []*Struct in ORM-like behavior.md",
     "ima-import/IT/Programming/go/go-zero.md",
     "ima-import/IT/Programming/go/[]Struct vs []*Struct.md",
-    "ima-import/IT/Programming/go/Structure.md",
-    "ima-import/IT/Programming/JAVA/Spring/注解.md",
-    "ima-import/IT/Programming/JAVA/Spring/SpringBoot.md",
-    "ima-import/IT/Programming/JAVA/two.md",
-    "ima-import/IT/Programming/JAVA/Memory.md",
     "ima-import/English/雅思/阅读/题型/images/se1.png",
     "ima-import/English/语法体系/词法/实词/动词/谓语动词/时态",
     "ima-import/English/语法体系/词法/实词/动词/谓语动词/情态动词",
