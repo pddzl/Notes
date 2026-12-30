@@ -543,7 +543,7 @@ JBoss Management API
            +-- start-time
 ```
 
-The keys above are suggested naming conventions, not built-in Zabbix keys. Implement them as HTTP agent items, dependent items, calculated items or equivalent item types in your template.
+The keys above are suggested naming conventions, not built-in Zabbix keys. Implement them as HTTP agent items, dependent items, calculated items or equivalent item types in your template. Section 13 implements this design with a local cron collector that stores the API responses in files on the JBoss host, Zabbix agent items that extract individual metrics from those files, and server-side calculated items for utilization and derived rates — an approach that keeps the management port reachable from localhost only.
 
 ### 7.3 Availability and Failure Handling
 
@@ -719,3 +719,286 @@ Application
 ```
 
 A healthy JVM does not necessarily mean a healthy application. Combine JVM metrics with JBoss subsystem metrics, host metrics and an application-level health check to detect failures across the full service path.
+
+## 13. Zabbix Implementation (JVM: Heap, Memory, GC, Threads)
+
+This section turns the design from Section 7 into a concrete Zabbix 7.0 LTS configuration, limited to JVM metrics: heap and non-heap memory, memory pools, garbage collection, threads, and JVM uptime (needed for restart detection and GC counter-reset handling). JBoss subsystem metrics (Section 6.3) are out of scope here.
+
+**Collection model (three layers):**
+
+1. **Local collector** — a cron job on the JBoss host fetches the five platform-mbean resources once per minute with `curl` against `http://127.0.0.1:9990/management` and stores the raw JSON in local files.
+2. **Zabbix agent** — one Zabbix agent item per metric (`jvm.heap.used`, `jvm.heap.max`, ...) extracts a single value from those local files with `jq`. Polling never touches the management API.
+3. **Zabbix server** — calculates utilization (`used / max`), GC frequency and GC time ratio from the collected values (calculated items), and evaluates triggers.
+
+**Resource cost:** the management API is called exactly 5 times per minute by the collector, regardless of how many metrics Zabbix polls — each poll is a local file read. Never let a Zabbix item call `curl` itself; that multiplies API requests by the number of items.
+
+### 13.1 Prerequisites and Macros
+
+Requirements:
+
+- Zabbix agent installed and running on the JBoss host, with `curl` and `jq` available.
+- The management endpoint reachable on `127.0.0.1:9990` from the JBoss host itself (verified with the curl commands from Section 3.2).
+- A dedicated read-only JBoss management user (`monitor`), per Section 3.1.
+- A Zabbix agent interface on the JBoss host in Zabbix.
+- A cache directory `/var/lib/zabbix/jboss_cache/` owned by the `zabbix` user (Section 13.2).
+
+Create the following user macros on the host (or on the template):
+
+| Macro                             | Example value                      | Purpose                                      |
+| --------------------------------- | ---------------------------------- | -------------------------------------------- |
+| `{$JVM.HEAP.PUSED.MAX.WARN}`      | `80`                               | Heap utilization warning threshold, %        |
+| `{$JVM.HEAP.PUSED.MAX.CRIT}`      | `90`                               | Heap utilization critical threshold, %       |
+| `{$JVM.OLDGEN.PUSED.MAX.WARN}`    | `75`                               | Old Gen utilization warning threshold, %     |
+| `{$JVM.OLDGEN.PUSED.MAX.CRIT}`    | `90`                               | Old Gen utilization critical threshold, %    |
+| `{$JVM.METASPACE.PUSED.MAX.WARN}` | `75`                               | Metaspace utilization warning threshold, %   |
+| `{$JVM.METASPACE.PUSED.MAX.CRIT}` | `90`                               | Metaspace utilization critical threshold, %  |
+| `{$JVM.GC.TIME.RATIO.WARN}`       | `5`                                | GC time ratio warning threshold, %           |
+| `{$JVM.GC.TIME.RATIO.CRIT}`       | `10`                               | GC time ratio critical threshold, %          |
+| `{$JVM.FULLGC.PER.HOUR}`          | `3`                                | Full GC count within 1h considered abnormal  |
+| `{$JVM.THREADS.GROWTH.RATIO}`     | `1.2`                              | Live-thread growth ratio (15m avg vs 1h avg) |
+
+The endpoint URL and Digest credentials no longer live in Zabbix; they live in the host-side configuration files in Section 13.2. Keep those files owned by the `zabbix` user with `0600` permissions (Section 3.1).
+
+### 13.2 Local Collection and Storage
+
+A cron job on the JBoss host fetches the five resources once per minute and stores the JSON responses locally. Zabbix items then read only these files.
+
+Credentials file `/etc/zabbix/jboss_monitor.conf` (owned by `zabbix`, mode `0600`):
+
+```shell
+JB_URL="http://127.0.0.1:9990/management"
+JB_USER="monitor"
+JB_PASS="<secret>"
+```
+
+Collector script `/etc/zabbix/scripts/jboss_collect.sh` (owned by `zabbix`, mode `0700`):
+
+```shell
+#!/bin/sh
+# Fetches the five platform-mbean resources and stores them in the local cache.
+set -eu
+CACHE=/var/lib/zabbix/jboss_cache
+. /etc/zabbix/jboss_monitor.conf
+mkdir -p "$CACHE"
+
+fetch() {
+  TYPE="$1"
+  RECURSIVE="false"
+  case "$TYPE" in
+    memory-pool|garbage-collector) RECURSIVE="true" ;;
+  esac
+  curl --digest -sS -m 8 -f \
+    -u "$JB_USER:$JB_PASS" \
+    -H 'Content-Type: application/json' \
+    -d "{\"operation\":\"read-resource\",\"address\":[{\"core-service\":\"platform-mbean\"},{\"type\":\"$TYPE\"}],\"recursive\":$RECURSIVE,\"include-runtime\":true}" \
+    "$JB_URL" > "$CACHE/$TYPE.tmp"
+  grep -q success "$CACHE/$TYPE.tmp"
+  mv "$CACHE/$TYPE.tmp" "$CACHE/$TYPE.json"
+}
+
+fetch memory
+fetch memory-pool
+fetch garbage-collector
+fetch threading
+fetch runtime
+date +%s > "$CACHE/timestamp"
+```
+
+Design details:
+
+- `curl -f` plus the `grep -q success` sanity check means a failed or malformed response is never published; the previous file stays in place.
+- The write is atomic (`mv` over a `.tmp` name), so Zabbix never reads a half-written file.
+- `timestamp` is refreshed only after **all five** fetches succeed. It is what the freshness trigger in Section 13.9 watches — if collection fails, the agent items keep returning the last stored values and `nodata()` would never fire, so this timestamp item is essential.
+- Any failure aborts the script (`set -e`), leaving the timestamp stale.
+
+Cron entry (as the `zabbix` user; cron's one-minute granularity matches the 60s item intervals):
+
+```text
+* * * * * zabbix /etc/zabbix/scripts/jboss_collect.sh
+```
+
+Test manually before creating items:
+
+```shell
+/etc/zabbix/scripts/jboss_collect.sh
+ls -l /var/lib/zabbix/jboss_cache/
+jq . /var/lib/zabbix/jboss_cache/garbage-collector.json
+cat /var/lib/zabbix/jboss_cache/timestamp
+```
+
+Cache contents:
+
+| File | Resource | Source |
+|---|---|---|
+| `memory.json` | Heap / non-heap summary | Section 4.2 |
+| `memory-pool.json` | All memory pools | Section 5.1 |
+| `garbage-collector.json` | GC counters | Section 5.2 |
+| `threading.json` | Thread counters | Section 4.3 |
+| `runtime.json` | `uptime` | Section 4.1 |
+| `timestamp` | Unix time of the last successful full collection | Section 13.9 |
+
+> **Note:** `runtime.json` is collected only to provide `uptime` for restart and counter-reset logic. Other runtime attributes are inventory data (Section 4.1) and should not be polled at 60s. Because cron runs on the minute and Zabbix polls asynchronously, each metric can be up to ~60s behind real time; that is acceptable at a 60s interval.
+
+### 13.3 Heap and Non-Heap Items
+
+Zabbix agent items extract each value from the cached `memory.json` with `jq` — polling never touches the management API. Add the lines to `/etc/zabbix/zabbix_agentd.d/jboss.conf` (and restart the agent once after all UserParameters from Sections 13.3–13.7 are in place):
+
+```text
+UserParameter=jvm.heap.used,jq -r '.result."heap-memory-usage".used' /var/lib/zabbix/jboss_cache/memory.json
+UserParameter=jvm.heap.committed,jq -r '.result."heap-memory-usage".committed' /var/lib/zabbix/jboss_cache/memory.json
+UserParameter=jvm.heap.max,jq -r '.result."heap-memory-usage".max' /var/lib/zabbix/jboss_cache/memory.json
+UserParameter=jvm.nonheap.used,jq -r '.result."non-heap-memory-usage".used' /var/lib/zabbix/jboss_cache/memory.json
+UserParameter=jvm.memory.finalizing.pending,jq -r '.result."pending-finalization-count"' /var/lib/zabbix/jboss_cache/memory.json
+```
+
+Item configuration (all five): type `Zabbix agent`, interval 60s, Type of information `Numeric (unsigned)`.
+
+| Name | Key | Units |
+|---|---|---|
+| JVM heap used | `jvm.heap.used` | B |
+| JVM heap committed | `jvm.heap.committed` | B |
+| JVM heap max | `jvm.heap.max` | B |
+| JVM non-heap used | `jvm.nonheap.used` | B |
+| JVM pending finalization count | `jvm.memory.finalizing.pending` | — |
+
+Heap utilization `jvm.heap.pused` (used/max) is calculated on the Zabbix server — see Section 13.8.
+
+### 13.4 Memory Pool Items
+
+The pool names on this JVM are `PS_Eden_Space`, `PS_Survivor_Space`, `PS_Old_Gen`, `Metaspace`, `Compressed_Class_Space` and `Code_Cache` (Section 5.1). A parameterized UserParameter extracts `used` and `max` from the cached `memory-pool.json`:
+
+```text
+UserParameter=jvm.memory.pool.used[*],jq -r --arg p "$1" '.result[$p].usage.used' /var/lib/zabbix/jboss_cache/memory-pool.json
+UserParameter=jvm.memory.pool.max[*],jq -r --arg p "$1" '.result[$p].usage.max' /var/lib/zabbix/jboss_cache/memory-pool.json
+```
+
+Items, in the priority order of Section 5.1 (type `Zabbix agent`, 60s, `Numeric (unsigned)`):
+
+| Name | Key | Units | Priority |
+|---|---|---|---|
+| JVM Old Gen used | `jvm.memory.pool.used[PS_Old_Gen]` | B | Essential |
+| JVM Old Gen max | `jvm.memory.pool.max[PS_Old_Gen]` | B | Essential |
+| JVM Metaspace used | `jvm.memory.pool.used[Metaspace]` | B | Essential |
+| JVM Metaspace max | `jvm.memory.pool.max[Metaspace]` | B | Essential |
+| JVM Eden used | `jvm.memory.pool.used[PS_Eden_Space]` | B | Recommended |
+| JVM Survivor used | `jvm.memory.pool.used[PS_Survivor_Space]` | B | Recommended |
+| JVM Code Cache used | `jvm.memory.pool.used[Code_Cache]` | B | Lower |
+| JVM Compressed Class Space used | `jvm.memory.pool.used[Compressed_Class_Space]` | B | Lower |
+
+Utilization for Old Gen and Metaspace (used/max) is calculated on the Zabbix server — see Section 13.8. Only create utilization items for pools whose maximum is defined (Section 5.1). All six pools on this JVM report a defined maximum, but verify once with `jq . /var/lib/zabbix/jboss_cache/memory-pool.json` before dividing; a pool reporting `-1` must not get a utilization item.
+
+**Important:** only the garbage-collector response is reproduced verbatim in this guide (Section 5.2). The memory, memory-pool and threading attribute names above follow JBoss platform-mbean naming — verify them once against the cached files themselves and adjust the jq paths if your server returns different keys.
+
+If the template must support several JVMs with different pool names, convert these static items into an LLD rule that discovers `{#POOL.NAME}` from `memory-pool.json`. For this fixed JVM, static items are simpler and were chosen deliberately (Section 7.2).
+
+### 13.5 GC Items
+
+The jq paths below are validated against the raw response in Section 5.2:
+
+```text
+UserParameter=jvm.gc.count[*],jq -r --arg c "$1" '.result.name[$c]."collection-count"' /var/lib/zabbix/jboss_cache/garbage-collector.json
+UserParameter=jvm.gc.time[*],jq -r --arg c "$1" '.result.name[$c]."collection-time"' /var/lib/zabbix/jboss_cache/garbage-collector.json
+```
+
+| Name | Key | Units |
+|---|---|---|
+| JVM Young GC count | `jvm.gc.count[PS_Scavenge]` | — |
+| JVM Young GC time | `jvm.gc.time[PS_Scavenge]` | ms |
+| JVM Full GC count | `jvm.gc.count[PS_MarkSweep]` | — |
+| JVM Full GC time | `jvm.gc.time[PS_MarkSweep]` | ms |
+
+All four are **cumulative counters** (Section 5.2); never alert on their absolute values. The derived metrics (frequency, time ratio, average duration) are calculated on the Zabbix server — see Section 13.8.
+
+### 13.6 Thread Items
+
+```text
+UserParameter=jvm.threads.live,jq -r '.result."thread-count"' /var/lib/zabbix/jboss_cache/threading.json
+UserParameter=jvm.threads.peak,jq -r '.result."peak-thread-count"' /var/lib/zabbix/jboss_cache/threading.json
+UserParameter=jvm.threads.started.total,jq -r '.result."total-started-thread-count"' /var/lib/zabbix/jboss_cache/threading.json
+UserParameter=jvm.threads.daemon,jq -r '.result."daemon-thread-count"' /var/lib/zabbix/jboss_cache/threading.json
+```
+
+| Name | Key | Units |
+|---|---|---|
+| JVM live threads | `jvm.threads.live` | — |
+| JVM peak threads | `jvm.threads.peak` | — |
+| JVM total started threads | `jvm.threads.started.total` | — |
+| JVM daemon threads | `jvm.threads.daemon` | — |
+
+`jvm.threads.started.total` is cumulative; use it for churn analysis, not absolute alerting (Section 4.3). Thread counts alone do not prove request-thread saturation; that requires JBoss worker-pool metrics, which are out of scope here (Section 4.3, Section 6.3).
+
+### 13.7 Uptime and Collection-Timestamp Items
+
+```text
+UserParameter=jvm.uptime,jq -r '.result.uptime' /var/lib/zabbix/jboss_cache/runtime.json
+UserParameter=jboss.collect.timestamp,cat /var/lib/zabbix/jboss_cache/timestamp
+```
+
+| Name | Key | Preprocessing | Units |
+|---|---|---|---|
+| JVM uptime | `jvm.uptime` | Custom multiplier `0.001` | uptime |
+| JBoss collector last full run | `jboss.collect.timestamp` | — | unixtime |
+
+The multiplier converts milliseconds to seconds so Zabbix renders "1d 2h" style values (Section 4.1). `jboss.collect.timestamp` is the freshness sentinel used by the trigger in Section 13.9: if the collector dies, the metric items keep returning the last cached values and look healthy, so only the timestamp proves the data is current.
+
+### 13.8 Server-Side Calculated Items
+
+All ratios and rates are calculated on the Zabbix server (type: Calculated, interval: 60s; `//` refers to the current host and works inside templates):
+
+| Name | Key | Formula | Units |
+|---|---|---|---|
+| JVM heap utilization | `jvm.heap.pused` | `last(//jvm.heap.used) / last(//jvm.heap.max) * 100` | % |
+| JVM Old Gen utilization | `jvm.memory.pool.pused[PS_Old_Gen]` | `last(//jvm.memory.pool.used[PS_Old_Gen]) / last(//jvm.memory.pool.max[PS_Old_Gen]) * 100` | % |
+| JVM Metaspace utilization | `jvm.memory.pool.pused[Metaspace]` | `last(//jvm.memory.pool.used[Metaspace]) / last(//jvm.memory.pool.max[Metaspace]) * 100` | % |
+| JVM Young GC frequency | `jvm.gc.young.freq` | `change(//jvm.gc.count[PS_Scavenge])` | — |
+| JVM Full GC frequency | `jvm.gc.full.freq` | `change(//jvm.gc.count[PS_MarkSweep])` | — |
+| JVM GC time ratio (5m) | `jvm.gc.time.ratio` | `(last(//jvm.gc.time[PS_Scavenge]) + last(//jvm.gc.time[PS_MarkSweep]) - last(//jvm.gc.time[PS_Scavenge],#1,5m) - last(//jvm.gc.time[PS_MarkSweep],#1,5m)) / (300 * 1000) * 100` | % |
+| JVM Young GC avg duration (5m) | `jvm.gc.duration.avg[PS_Scavenge]` | `(last(//jvm.gc.time[PS_Scavenge]) - last(//jvm.gc.time[PS_Scavenge],#1,5m)) / (last(//jvm.gc.count[PS_Scavenge]) - last(//jvm.gc.count[PS_Scavenge],#1,5m))` | ms |
+
+Notes:
+
+- The utilization formulas divide by `max`; create a utilization item only for pools with a defined maximum (Section 5.1). If a maximum is undefined, the calculated item turns unsupported rather than reporting a fake percentage — that is the desired behavior.
+- With a 60s interval, `change(...)` is "per minute".
+- `jvm.gc.duration.avg[PS_Scavenge]` divides by the count delta; when no Young GC happened in the window the delta is 0 and the expression fails. Configure the item's **Custom on error** to discard such values and read the gaps as "no GC in window" (Section 5.2).
+- Counter resets after a JVM restart produce negative deltas; they never satisfy `> 0` conditions, and the restart trigger in Section 13.9 explains the event.
+
+### 13.9 Triggers
+
+Expressions use host-less `//` references, which resolve to the current host (or template host). Thresholds come from Section 8 and are initial values.
+
+**Collection freshness** (severity Warning) — implements "unknown data, not zero" from Section 7.3. It fires when the local collector has not completed a full fetch within the last 3 minutes (cron dead, wrong password, JBoss management API down):
+
+```text
+fuzzytime(//jboss.collect.timestamp,180)=0
+```
+
+> **Why not `nodata()`:** if the collector dies, the agent items keep returning the last cached values, so `nodata()` on the metric items never fires. Only the timestamp item proves the data is current.
+
+**Restart and utilization triggers:**
+
+| Name | Severity | Expression |
+|---|---|---|
+| JBoss JVM restarted | Average | `last(//jvm.uptime)<60` |
+| Heap utilization high (warning) | Warning | `min(//jvm.heap.pused,10m)>{$JVM.HEAP.PUSED.MAX.WARN}` |
+| Heap utilization high (critical) | High | `min(//jvm.heap.pused,5m)>{$JVM.HEAP.PUSED.MAX.CRIT}` |
+| Old Gen utilization high (warning) | Warning | `min(//jvm.memory.pool.pused[PS_Old_Gen],10m)>{$JVM.OLDGEN.PUSED.MAX.WARN}` |
+| Old Gen utilization high (critical) | High | `min(//jvm.memory.pool.pused[PS_Old_Gen],5m)>{$JVM.OLDGEN.PUSED.MAX.CRIT}` |
+| Metaspace utilization high (warning) | Warning | `min(//jvm.memory.pool.pused[Metaspace],10m)>{$JVM.METASPACE.PUSED.MAX.WARN}` |
+| Metaspace utilization high (critical) | High | `min(//jvm.memory.pool.pused[Metaspace],5m)>{$JVM.METASPACE.PUSED.MAX.CRIT}` |
+| GC time ratio high (warning) | Warning | `min(//jvm.gc.time.ratio,10m)>{$JVM.GC.TIME.RATIO.WARN}` |
+| GC time ratio high (critical) | High | `min(//jvm.gc.time.ratio,10m)>{$JVM.GC.TIME.RATIO.CRIT}` |
+| Full GC count abnormal (1h) | Average | `last(//jvm.gc.count[PS_MarkSweep]) - last(//jvm.gc.count[PS_MarkSweep],#1,1h)>={$JVM.FULLGC.PER.HOUR}` |
+| Live thread count growing | Warning | `avg(//jvm.threads.live,15m) > avg(//jvm.threads.live,1h) * {$JVM.THREADS.GROWTH.RATIO}` |
+
+Alerting principles from Section 8.1 apply: sustained conditions over single samples, and a thread-growth alarm is a prompt to investigate, not a fixed limit. JVM *process* availability (`jvm.process.available`) is a host/agent-level check outside this management-API scope (Section 6.1).
+
+### 13.10 Validation Checklist
+
+1. Run the collector manually: all five `.json` files exist in `/var/lib/zabbix/jboss_cache/`, contain `"outcome": "success"`, and `timestamp` is current.
+2. `zabbix_agentd -t jvm.heap.used` (and the other keys) returns numbers after the agent restart; every item shows fresh data within one interval.
+3. Verify the jq paths against the cache itself: `jq . /var/lib/zabbix/jboss_cache/memory.json` etc. Only the garbage-collector response is reproduced verbatim in this guide (Section 5.2), so confirm the memory, memory-pool and threading attribute names locally.
+4. Failure semantics: temporarily set a wrong password in `/etc/zabbix/jboss_monitor.conf`. Within ~3 minutes the collection-freshness trigger must fire; the metric items must NOT report zeros — they keep serving the last cached values, which is exactly why the timestamp trigger exists (Section 7.3). Restore the password afterwards.
+5. Restart handling: bounce a test JVM and confirm the restart trigger fires and recovers, and that GC counter resets produce no false GC alarms.
+6. Let the counters run for a few days, then tune the threshold macros to the observed baseline (Section 8.1).
+
+Implementation summary: 1 local collector (cron, 5 management-API requests per minute), 23 Zabbix agent items extracting metrics from the local cache, 7 server-side calculated items and 12 triggers — covering exactly the JVM heap, memory pools, GC, threads and uptime described in Sections 4 and 5.

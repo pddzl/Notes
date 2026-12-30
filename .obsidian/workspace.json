@@ -4,11 +4,11 @@
     "type": "split",
     "children": [
       {
-        "id": "75c4717aedc3d201",
+        "id": "da552c778b749ca8",
         "type": "tabs",
         "children": [
           {
-            "id": "cdc96ae0a00c1bdb",
+            "id": "b710082ddf0c4433",
             "type": "leaf",
             "state": {
               "type": "markdown",
@@ -172,11 +172,10 @@
       "command-palette:Open command palette": false
     }
   },
-  "active": "cdc96ae0a00c1bdb",
+  "active": "b710082ddf0c4433",
   "lastOpenFiles": [
+    "IT/Programming/JAVA/JBoss EAP 7.0.6 — JVM Monitoring Guide.md",
     "IT/Programming/JAVA/JBoss EAP 7.0.6 — JVM 监控指南.md",
-    "IT/Programming/JAVA/JBoss EAP 7.0.6 — JVM Monitoring Guide.md",
-    "IT/Programming/JAVA/JBoss EAP 7.0.6 — JVM Monitoring Guide.md",
     "IT/Programming/JAVA/two.md",
     "IT/Monitor/Prometheus/Install.md",
     "English/雅思/听力/精听方法.md",
