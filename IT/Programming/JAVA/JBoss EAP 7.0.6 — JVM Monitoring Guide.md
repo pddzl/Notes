@@ -773,13 +773,14 @@ JB_PASS="<secret>"
 
 Collector script `/etc/zabbix/scripts/jboss_collect.sh` (owned by `zabbix`, mode `0700`):
 
+`mkdir -p /var/lib/zabbix/jboss_cache`
+
 ```shell
 #!/bin/sh
 # Fetches all five platform-mbean resources in one composite request.
 set -eu
 CACHE=/var/lib/zabbix/jboss_cache
 . /etc/zabbix/jboss_monitor.conf
-mkdir -p "$CACHE"
 
 curl --digest -sS -m 1 -f \
   -u "$JB_USER:$JB_PASS" \
@@ -799,7 +800,6 @@ curl --digest -sS -m 1 -f \
 
 grep -q success "$CACHE/platform-mbean.tmp"
 mv "$CACHE/platform-mbean.tmp" "$CACHE/platform-mbean.json"
-date +%s > "$CACHE/timestamp"
 ```
 
 Design details:
@@ -824,15 +824,23 @@ Step order inside the composite (fixed — the jq paths in Sections 13.3–13.7 
 
 Cache contents:
 
-| File | Content |
-|---|---|
+| File                  | Content                                           |
+| --------------------- | ------------------------------------------------- |
 | `platform-mbean.json` | Combined composite response (`step-1` … `step-5`) |
-| `timestamp` | Unix time of the last successful fetch |
 
-Cron entry (as the `zabbix` user; cron's one-minute granularity matches the 60s item intervals):
+Cron scheduling (one-minute granularity matches the 60s item intervals). The `zabbix` user field is valid **only** in the system crontab files (`/etc/crontab`, `/etc/cron.d/*`) — putting it in a user crontab (e.g. root's `crontab -e`) makes cron try to execute `zabbix` as a command, which fails with `zabbix: command not found`.
+
+Preferred — a dedicated file in `/etc/cron.d/` (user field allowed):
 
 ```text
-* * * * * zabbix /etc/zabbix/scripts/jboss_collect.sh
+# /etc/cron.d/jboss_monitor
+* * * * * zabbix /etc/zabbix/scripts/jboss_collect.sh > /dev/null 2>&1
+```
+
+Alternative — a zabbix user crontab (no user field; create it from root with `crontab -u zabbix -e`):
+
+```text
+* * * * * /etc/zabbix/scripts/jboss_collect.sh > /dev/null 2>&1
 ```
 
 Test manually before creating items:
@@ -851,7 +859,7 @@ cat /var/lib/zabbix/jboss_cache/timestamp
 
 Zabbix agent items extract each value from the cached `platform-mbean.json` (`step-1` of the composite) with `jq` — polling never touches the management API. Add the lines to `/etc/zabbix/zabbix_agentd.d/jboss.conf` (and restart the agent once after all UserParameters from Sections 13.3–13.7 are in place):
 
-```text
+```shell
 UserParameter=jvm.heap.used,jq -r '.result."step-1".result."heap-memory-usage".used' /var/lib/zabbix/jboss_cache/platform-mbean.json
 UserParameter=jvm.heap.committed,jq -r '.result."step-1".result."heap-memory-usage".committed' /var/lib/zabbix/jboss_cache/platform-mbean.json
 UserParameter=jvm.heap.max,jq -r '.result."step-1".result."heap-memory-usage".max' /var/lib/zabbix/jboss_cache/platform-mbean.json
@@ -873,11 +881,11 @@ Heap utilization `jvm.heap.pused` (used/max) is calculated on the Zabbix server 
 
 ### 13.4 Memory Pool Items
 
-The pool names on this JVM are `PS_Eden_Space`, `PS_Survivor_Space`, `PS_Old_Gen`, `Metaspace`, `Compressed_Class_Space` and `Code_Cache` (Section 5.1). A parameterized UserParameter extracts `used` and `max` from `step-2` of the composite:
+The pool names on this JVM are `PS_Eden_Space`, `PS_Survivor_Space`, `PS_Old_Gen`, `Metaspace`, `Compressed_Class_Space` and `Code_Cache` (Section 5.1). A parameterized UserParameter extracts `used` and `max` from `step-2` of the composite — note the pools are keyed under `result.name`, exactly like the garbage-collector response (Section 5.2), which was confirmed against the live server:
 
-```text
-UserParameter=jvm.memory.pool.used[*],jq -r --arg p "$1" '.result."step-2".result[$p].usage.used' /var/lib/zabbix/jboss_cache/platform-mbean.json
-UserParameter=jvm.memory.pool.max[*],jq -r --arg p "$1" '.result."step-2".result[$p].usage.max' /var/lib/zabbix/jboss_cache/platform-mbean.json
+```shell
+UserParameter=jvm.memory.pool.used[*],jq -r --arg p "$1" '.result."step-2".result.name[$p].usage.used' /var/lib/zabbix/jboss_cache/platform-mbean.json
+UserParameter=jvm.memory.pool.max[*],jq -r --arg p "$1" '.result."step-2".result.name[$p].usage.max' /var/lib/zabbix/jboss_cache/platform-mbean.json
 ```
 
 Items, in the priority order of Section 5.1 (type `Zabbix agent`, 60s, `Numeric (unsigned)`):
@@ -895,7 +903,7 @@ Items, in the priority order of Section 5.1 (type `Zabbix agent`, 60s, `Numeric 
 
 Utilization for Old Gen and Metaspace (used/max) is calculated on the Zabbix server — see Section 13.8. Only create utilization items for pools whose maximum is defined (Section 5.1). All six pools on this JVM report a defined maximum, but verify once with `jq '.result."step-2"' /var/lib/zabbix/jboss_cache/platform-mbean.json` before dividing; a pool reporting `-1` must not get a utilization item.
 
-**Important:** only the garbage-collector response is reproduced verbatim in this guide (Section 5.2). The memory, memory-pool and threading attribute names above follow JBoss platform-mbean naming — verify them once against the cached composite response itself and adjust the jq paths if your server returns different keys. Also confirm the composite step nesting (`.result."step-N".result`) once with the test commands in Section 13.2, since it determines every path in Sections 13.3–13.7.
+**Important:** verified against the live server: `step-2` (memory-pool) pools are keyed under `result.name` in the underscore form (`PS_Old_Gen`, `PS_Eden_Space`, ...) with `usage`/`peak-usage` composite objects — the same nesting as the garbage-collector response in Section 5.2. `step-1` (memory) attributes sit directly under the step result. Still verify `step-4` (threading) attribute names once with `jq '.result."step-4"' /var/lib/zabbix/jboss_cache/platform-mbean.json` and adjust the jq paths if your server returns different keys.
 
 If the template must support several JVMs with different pool names, convert these static items into an LLD rule that discovers `{#POOL.NAME}` from `step-2` of the composite. For this fixed JVM, static items are simpler and were chosen deliberately (Section 7.2).
 
@@ -903,7 +911,7 @@ If the template must support several JVMs with different pool names, convert the
 
 The jq paths below read `step-3` of the composite; the underlying resource shape is the raw response in Section 5.2:
 
-```text
+```shell
 UserParameter=jvm.gc.count[*],jq -r --arg c "$1" '.result."step-3".result.name[$c]."collection-count"' /var/lib/zabbix/jboss_cache/platform-mbean.json
 UserParameter=jvm.gc.time[*],jq -r --arg c "$1" '.result."step-3".result.name[$c]."collection-time"' /var/lib/zabbix/jboss_cache/platform-mbean.json
 ```
