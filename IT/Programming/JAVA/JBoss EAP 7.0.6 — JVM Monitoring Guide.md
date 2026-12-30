@@ -726,11 +726,11 @@ This section turns the design from Section 7 into a concrete Zabbix 7.0 LTS conf
 
 **Collection model (three layers):**
 
-1. **Local collector** — a cron job on the JBoss host fetches the five platform-mbean resources once per minute with `curl` against `http://127.0.0.1:9990/management` and stores the raw JSON in local files.
-2. **Zabbix agent** — one Zabbix agent item per metric (`jvm.heap.used`, `jvm.heap.max`, ...) extracts a single value from those local files with `jq`. Polling never touches the management API.
+1. **Local collector** — a cron job on the JBoss host fetches all five platform-mbean resources in a **single composite request** once per minute with `curl` against `http://127.0.0.1:9990/management` and stores the combined JSON in a local file.
+2. **Zabbix agent** — one Zabbix agent item per metric (`jvm.heap.used`, `jvm.heap.max`, ...) extracts a single value from that local file with `jq`. Polling never touches the management API.
 3. **Zabbix server** — calculates utilization (`used / max`), GC frequency and GC time ratio from the collected values (calculated items), and evaluates triggers.
 
-**Resource cost:** the management API is called exactly 5 times per minute by the collector, regardless of how many metrics Zabbix polls — each poll is a local file read. Never let a Zabbix item call `curl` itself; that multiplies API requests by the number of items.
+**Resource cost:** the management API is called exactly **once** per minute by the collector (one composite request = one Digest handshake), regardless of how many metrics Zabbix polls — each poll is a local file read. Never let a Zabbix item call `curl` itself; that multiplies API requests by the number of items.
 
 ### 13.1 Prerequisites and Macros
 
@@ -761,7 +761,7 @@ The endpoint URL and Digest credentials no longer live in Zabbix; they live in t
 
 ### 13.2 Local Collection and Storage
 
-A cron job on the JBoss host fetches the five resources once per minute and stores the JSON responses locally. Zabbix items then read only these files.
+A cron job on the JBoss host fetches all five resources in one `composite` request once per minute and stores the combined response locally. Zabbix items then read only this file.
 
 Credentials file `/etc/zabbix/jboss_monitor.conf` (owned by `zabbix`, mode `0600`):
 
@@ -775,41 +775,59 @@ Collector script `/etc/zabbix/scripts/jboss_collect.sh` (owned by `zabbix`, mode
 
 ```shell
 #!/bin/sh
-# Fetches the five platform-mbean resources and stores them in the local cache.
+# Fetches all five platform-mbean resources in one composite request.
 set -eu
 CACHE=/var/lib/zabbix/jboss_cache
 . /etc/zabbix/jboss_monitor.conf
 mkdir -p "$CACHE"
 
-fetch() {
-  TYPE="$1"
-  RECURSIVE="false"
-  case "$TYPE" in
-    memory-pool|garbage-collector) RECURSIVE="true" ;;
-  esac
-  curl --digest -sS -m 8 -f \
-    -u "$JB_USER:$JB_PASS" \
-    -H 'Content-Type: application/json' \
-    -d "{\"operation\":\"read-resource\",\"address\":[{\"core-service\":\"platform-mbean\"},{\"type\":\"$TYPE\"}],\"recursive\":$RECURSIVE,\"include-runtime\":true}" \
-    "$JB_URL" > "$CACHE/$TYPE.tmp"
-  grep -q success "$CACHE/$TYPE.tmp"
-  mv "$CACHE/$TYPE.tmp" "$CACHE/$TYPE.json"
-}
+curl --digest -sS -m 1 -f \
+  -u "$JB_USER:$JB_PASS" \
+  -H 'Content-Type: application/json' \
+  -d '{
+    "operation": "composite",
+    "address": [],
+    "steps": [
+      {"operation": "read-resource", "address": [{"core-service": "platform-mbean"}, {"type": "memory"}], "include-runtime": true},
+      {"operation": "read-resource", "address": [{"core-service": "platform-mbean"}, {"type": "memory-pool"}], "recursive": true, "include-runtime": true},
+      {"operation": "read-resource", "address": [{"core-service": "platform-mbean"}, {"type": "garbage-collector"}], "recursive": true, "include-runtime": true},
+      {"operation": "read-resource", "address": [{"core-service": "platform-mbean"}, {"type": "threading"}], "include-runtime": true},
+      {"operation": "read-resource", "address": [{"core-service": "platform-mbean"}, {"type": "runtime"}], "include-runtime": true}
+    ]
+  }' \
+  "$JB_URL" > "$CACHE/platform-mbean.tmp"
 
-fetch memory
-fetch memory-pool
-fetch garbage-collector
-fetch threading
-fetch runtime
+grep -q success "$CACHE/platform-mbean.tmp"
+mv "$CACHE/platform-mbean.tmp" "$CACHE/platform-mbean.json"
 date +%s > "$CACHE/timestamp"
 ```
 
 Design details:
 
-- `curl -f` plus the `grep -q success` sanity check means a failed or malformed response is never published; the previous file stays in place.
+- The `composite` operation executes all five reads in **one** HTTP request: one Digest handshake, one management-API call per minute.
+- A composite is atomic: if any step fails, the whole response reports a failed outcome and is never published — the single `grep -q success` check covers all five resources.
+- `curl -m 1` caps the fetch at one second — sufficient for a localhost composite, but if the JVM is heavily loaded the request may occasionally miss it, leaving the cache stale until the next minute. If the collection-freshness trigger (Section 13.9) fires sporadically, raise the limit before investigating anything else.
+- `curl -f` plus the sanity check means a failed or malformed response never reaches the cache; the previous file stays in place.
 - The write is atomic (`mv` over a `.tmp` name), so Zabbix never reads a half-written file.
-- `timestamp` is refreshed only after **all five** fetches succeed. It is what the freshness trigger in Section 13.9 watches — if collection fails, the agent items keep returning the last stored values and `nodata()` would never fire, so this timestamp item is essential.
+- `timestamp` is refreshed only after the fetch succeeds. It is what the freshness trigger in Section 13.9 watches — if collection fails, the agent items keep returning the last stored values and `nodata()` would never fire, so this timestamp item is essential.
 - Any failure aborts the script (`set -e`), leaving the timestamp stale.
+
+Step order inside the composite (fixed — the jq paths in Sections 13.3–13.7 depend on it):
+
+| Step | Resource | Source |
+|---|---|---|
+| `result."step-1"` | Heap / non-heap summary | Section 4.2 |
+| `result."step-2"` | All memory pools | Section 5.1 |
+| `result."step-3"` | GC counters | Section 5.2 |
+| `result."step-4"` | Thread counters | Section 4.3 |
+| `result."step-5"` | `uptime` | Section 4.1 |
+
+Cache contents:
+
+| File | Content |
+|---|---|
+| `platform-mbean.json` | Combined composite response (`step-1` … `step-5`) |
+| `timestamp` | Unix time of the last successful fetch |
 
 Cron entry (as the `zabbix` user; cron's one-minute granularity matches the 60s item intervals):
 
@@ -821,34 +839,24 @@ Test manually before creating items:
 
 ```shell
 /etc/zabbix/scripts/jboss_collect.sh
-ls -l /var/lib/zabbix/jboss_cache/
-jq . /var/lib/zabbix/jboss_cache/garbage-collector.json
+jq . /var/lib/zabbix/jboss_cache/platform-mbean.json | head -40
+jq -r '.result."step-1".result."heap-memory-usage".used' /var/lib/zabbix/jboss_cache/platform-mbean.json
+jq -r '.result."step-3".result.name."PS_Scavenge"."collection-count"' /var/lib/zabbix/jboss_cache/platform-mbean.json
 cat /var/lib/zabbix/jboss_cache/timestamp
 ```
 
-Cache contents:
-
-| File | Resource | Source |
-|---|---|---|
-| `memory.json` | Heap / non-heap summary | Section 4.2 |
-| `memory-pool.json` | All memory pools | Section 5.1 |
-| `garbage-collector.json` | GC counters | Section 5.2 |
-| `threading.json` | Thread counters | Section 4.3 |
-| `runtime.json` | `uptime` | Section 4.1 |
-| `timestamp` | Unix time of the last successful full collection | Section 13.9 |
-
-> **Note:** `runtime.json` is collected only to provide `uptime` for restart and counter-reset logic. Other runtime attributes are inventory data (Section 4.1) and should not be polled at 60s. Because cron runs on the minute and Zabbix polls asynchronously, each metric can be up to ~60s behind real time; that is acceptable at a 60s interval.
+> **Note:** `step-5` (runtime) is collected only to provide `uptime` for restart and counter-reset logic. Other runtime attributes are inventory data (Section 4.1) and should not be polled at 60s. Because cron runs on the minute and Zabbix polls asynchronously, each metric can be up to ~60s behind real time; that is acceptable at a 60s interval. If you remove or reorder steps, update the jq paths in Sections 13.3–13.7 accordingly.
 
 ### 13.3 Heap and Non-Heap Items
 
-Zabbix agent items extract each value from the cached `memory.json` with `jq` — polling never touches the management API. Add the lines to `/etc/zabbix/zabbix_agentd.d/jboss.conf` (and restart the agent once after all UserParameters from Sections 13.3–13.7 are in place):
+Zabbix agent items extract each value from the cached `platform-mbean.json` (`step-1` of the composite) with `jq` — polling never touches the management API. Add the lines to `/etc/zabbix/zabbix_agentd.d/jboss.conf` (and restart the agent once after all UserParameters from Sections 13.3–13.7 are in place):
 
 ```text
-UserParameter=jvm.heap.used,jq -r '.result."heap-memory-usage".used' /var/lib/zabbix/jboss_cache/memory.json
-UserParameter=jvm.heap.committed,jq -r '.result."heap-memory-usage".committed' /var/lib/zabbix/jboss_cache/memory.json
-UserParameter=jvm.heap.max,jq -r '.result."heap-memory-usage".max' /var/lib/zabbix/jboss_cache/memory.json
-UserParameter=jvm.nonheap.used,jq -r '.result."non-heap-memory-usage".used' /var/lib/zabbix/jboss_cache/memory.json
-UserParameter=jvm.memory.finalizing.pending,jq -r '.result."pending-finalization-count"' /var/lib/zabbix/jboss_cache/memory.json
+UserParameter=jvm.heap.used,jq -r '.result."step-1".result."heap-memory-usage".used' /var/lib/zabbix/jboss_cache/platform-mbean.json
+UserParameter=jvm.heap.committed,jq -r '.result."step-1".result."heap-memory-usage".committed' /var/lib/zabbix/jboss_cache/platform-mbean.json
+UserParameter=jvm.heap.max,jq -r '.result."step-1".result."heap-memory-usage".max' /var/lib/zabbix/jboss_cache/platform-mbean.json
+UserParameter=jvm.nonheap.used,jq -r '.result."step-1".result."non-heap-memory-usage".used' /var/lib/zabbix/jboss_cache/platform-mbean.json
+UserParameter=jvm.memory.finalizing.pending,jq -r '.result."step-1".result."pending-finalization-count"' /var/lib/zabbix/jboss_cache/platform-mbean.json
 ```
 
 Item configuration (all five): type `Zabbix agent`, interval 60s, Type of information `Numeric (unsigned)`.
@@ -865,11 +873,11 @@ Heap utilization `jvm.heap.pused` (used/max) is calculated on the Zabbix server 
 
 ### 13.4 Memory Pool Items
 
-The pool names on this JVM are `PS_Eden_Space`, `PS_Survivor_Space`, `PS_Old_Gen`, `Metaspace`, `Compressed_Class_Space` and `Code_Cache` (Section 5.1). A parameterized UserParameter extracts `used` and `max` from the cached `memory-pool.json`:
+The pool names on this JVM are `PS_Eden_Space`, `PS_Survivor_Space`, `PS_Old_Gen`, `Metaspace`, `Compressed_Class_Space` and `Code_Cache` (Section 5.1). A parameterized UserParameter extracts `used` and `max` from `step-2` of the composite:
 
 ```text
-UserParameter=jvm.memory.pool.used[*],jq -r --arg p "$1" '.result[$p].usage.used' /var/lib/zabbix/jboss_cache/memory-pool.json
-UserParameter=jvm.memory.pool.max[*],jq -r --arg p "$1" '.result[$p].usage.max' /var/lib/zabbix/jboss_cache/memory-pool.json
+UserParameter=jvm.memory.pool.used[*],jq -r --arg p "$1" '.result."step-2".result[$p].usage.used' /var/lib/zabbix/jboss_cache/platform-mbean.json
+UserParameter=jvm.memory.pool.max[*],jq -r --arg p "$1" '.result."step-2".result[$p].usage.max' /var/lib/zabbix/jboss_cache/platform-mbean.json
 ```
 
 Items, in the priority order of Section 5.1 (type `Zabbix agent`, 60s, `Numeric (unsigned)`):
@@ -885,19 +893,19 @@ Items, in the priority order of Section 5.1 (type `Zabbix agent`, 60s, `Numeric 
 | JVM Code Cache used | `jvm.memory.pool.used[Code_Cache]` | B | Lower |
 | JVM Compressed Class Space used | `jvm.memory.pool.used[Compressed_Class_Space]` | B | Lower |
 
-Utilization for Old Gen and Metaspace (used/max) is calculated on the Zabbix server — see Section 13.8. Only create utilization items for pools whose maximum is defined (Section 5.1). All six pools on this JVM report a defined maximum, but verify once with `jq . /var/lib/zabbix/jboss_cache/memory-pool.json` before dividing; a pool reporting `-1` must not get a utilization item.
+Utilization for Old Gen and Metaspace (used/max) is calculated on the Zabbix server — see Section 13.8. Only create utilization items for pools whose maximum is defined (Section 5.1). All six pools on this JVM report a defined maximum, but verify once with `jq '.result."step-2"' /var/lib/zabbix/jboss_cache/platform-mbean.json` before dividing; a pool reporting `-1` must not get a utilization item.
 
-**Important:** only the garbage-collector response is reproduced verbatim in this guide (Section 5.2). The memory, memory-pool and threading attribute names above follow JBoss platform-mbean naming — verify them once against the cached files themselves and adjust the jq paths if your server returns different keys.
+**Important:** only the garbage-collector response is reproduced verbatim in this guide (Section 5.2). The memory, memory-pool and threading attribute names above follow JBoss platform-mbean naming — verify them once against the cached composite response itself and adjust the jq paths if your server returns different keys. Also confirm the composite step nesting (`.result."step-N".result`) once with the test commands in Section 13.2, since it determines every path in Sections 13.3–13.7.
 
-If the template must support several JVMs with different pool names, convert these static items into an LLD rule that discovers `{#POOL.NAME}` from `memory-pool.json`. For this fixed JVM, static items are simpler and were chosen deliberately (Section 7.2).
+If the template must support several JVMs with different pool names, convert these static items into an LLD rule that discovers `{#POOL.NAME}` from `step-2` of the composite. For this fixed JVM, static items are simpler and were chosen deliberately (Section 7.2).
 
 ### 13.5 GC Items
 
-The jq paths below are validated against the raw response in Section 5.2:
+The jq paths below read `step-3` of the composite; the underlying resource shape is the raw response in Section 5.2:
 
 ```text
-UserParameter=jvm.gc.count[*],jq -r --arg c "$1" '.result.name[$c]."collection-count"' /var/lib/zabbix/jboss_cache/garbage-collector.json
-UserParameter=jvm.gc.time[*],jq -r --arg c "$1" '.result.name[$c]."collection-time"' /var/lib/zabbix/jboss_cache/garbage-collector.json
+UserParameter=jvm.gc.count[*],jq -r --arg c "$1" '.result."step-3".result.name[$c]."collection-count"' /var/lib/zabbix/jboss_cache/platform-mbean.json
+UserParameter=jvm.gc.time[*],jq -r --arg c "$1" '.result."step-3".result.name[$c]."collection-time"' /var/lib/zabbix/jboss_cache/platform-mbean.json
 ```
 
 | Name | Key | Units |
@@ -912,10 +920,10 @@ All four are **cumulative counters** (Section 5.2); never alert on their absolut
 ### 13.6 Thread Items
 
 ```text
-UserParameter=jvm.threads.live,jq -r '.result."thread-count"' /var/lib/zabbix/jboss_cache/threading.json
-UserParameter=jvm.threads.peak,jq -r '.result."peak-thread-count"' /var/lib/zabbix/jboss_cache/threading.json
-UserParameter=jvm.threads.started.total,jq -r '.result."total-started-thread-count"' /var/lib/zabbix/jboss_cache/threading.json
-UserParameter=jvm.threads.daemon,jq -r '.result."daemon-thread-count"' /var/lib/zabbix/jboss_cache/threading.json
+UserParameter=jvm.threads.live,jq -r '.result."step-4".result."thread-count"' /var/lib/zabbix/jboss_cache/platform-mbean.json
+UserParameter=jvm.threads.peak,jq -r '.result."step-4".result."peak-thread-count"' /var/lib/zabbix/jboss_cache/platform-mbean.json
+UserParameter=jvm.threads.started.total,jq -r '.result."step-4".result."total-started-thread-count"' /var/lib/zabbix/jboss_cache/platform-mbean.json
+UserParameter=jvm.threads.daemon,jq -r '.result."step-4".result."daemon-thread-count"' /var/lib/zabbix/jboss_cache/platform-mbean.json
 ```
 
 | Name | Key | Units |
@@ -930,7 +938,7 @@ UserParameter=jvm.threads.daemon,jq -r '.result."daemon-thread-count"' /var/lib/
 ### 13.7 Uptime and Collection-Timestamp Items
 
 ```text
-UserParameter=jvm.uptime,jq -r '.result.uptime' /var/lib/zabbix/jboss_cache/runtime.json
+UserParameter=jvm.uptime,jq -r '.result."step-5".result.uptime' /var/lib/zabbix/jboss_cache/platform-mbean.json
 UserParameter=jboss.collect.timestamp,cat /var/lib/zabbix/jboss_cache/timestamp
 ```
 
@@ -994,11 +1002,11 @@ Alerting principles from Section 8.1 apply: sustained conditions over single sam
 
 ### 13.10 Validation Checklist
 
-1. Run the collector manually: all five `.json` files exist in `/var/lib/zabbix/jboss_cache/`, contain `"outcome": "success"`, and `timestamp` is current.
+1. Run the collector manually: `platform-mbean.json` exists in `/var/lib/zabbix/jboss_cache/`, contains `"outcome": "success"` with all five steps, and `timestamp` is current.
 2. `zabbix_agentd -t jvm.heap.used` (and the other keys) returns numbers after the agent restart; every item shows fresh data within one interval.
-3. Verify the jq paths against the cache itself: `jq . /var/lib/zabbix/jboss_cache/memory.json` etc. Only the garbage-collector response is reproduced verbatim in this guide (Section 5.2), so confirm the memory, memory-pool and threading attribute names locally.
+3. Verify the composite nesting and jq paths against the cache itself: `jq . /var/lib/zabbix/jboss_cache/platform-mbean.json`. Only the garbage-collector response is reproduced verbatim in this guide (Section 5.2), so confirm the composite step nesting and the memory, memory-pool and threading attribute names locally.
 4. Failure semantics: temporarily set a wrong password in `/etc/zabbix/jboss_monitor.conf`. Within ~3 minutes the collection-freshness trigger must fire; the metric items must NOT report zeros — they keep serving the last cached values, which is exactly why the timestamp trigger exists (Section 7.3). Restore the password afterwards.
 5. Restart handling: bounce a test JVM and confirm the restart trigger fires and recovers, and that GC counter resets produce no false GC alarms.
 6. Let the counters run for a few days, then tune the threshold macros to the observed baseline (Section 8.1).
 
-Implementation summary: 1 local collector (cron, 5 management-API requests per minute), 23 Zabbix agent items extracting metrics from the local cache, 7 server-side calculated items and 12 triggers — covering exactly the JVM heap, memory pools, GC, threads and uptime described in Sections 4 and 5.
+Implementation summary: 1 local collector (cron, one composite management-API request per minute), 23 Zabbix agent items extracting metrics from the local cache, 7 server-side calculated items and 12 triggers — covering exactly the JVM heap, memory pools, GC, threads and uptime described in Sections 4 and 5.
