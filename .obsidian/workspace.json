@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "IT/Programming/go1/go-zero.md",
+                "file": "IT/Programming/Go/go-zero.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -145,7 +145,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "IT/Programming/go1/go-zero.md",
+                "file": "IT/Programming/Go/go-zero.md",
                 "followCursor": true,
                 "showSearch": false,
                 "searchQuery": ""
@@ -187,7 +187,7 @@
     "IT/Programming/JAVA/two.md",
     "IT/Programming/JAVA/DB OP.md",
     "IT/OS/Linux/Process.md",
-    "IT/Programming/go1/go-zero.md",
+    "IT/Programming/Go/go-zero.md",
     "IT/Programming/JAVA/JBoss EAP 7.0.6 — JVM 监控指南.md",
     "IT/Monitor/Prometheus/Install.md",
     "English/IELTS/听力/精听方法.md",
