@@ -12,5 +12,5 @@
 
 
 ```shell
-/Users/paul/Mine/td27-admin-micro/rpc/basis 1
+/Users/paul/Mine/td27-admin-micro/rpc/basis
 ```
