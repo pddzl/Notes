@@ -1,10 +1,10 @@
 ## Q1. Where are you living now?
 
-```text
-I'm currently living in Wuxi, which is in Jiangsu Province. It's a fairly developed city with good public transportation and plenty of shopping facilities. I've been living here for a while, and I find it quite convenient.
-```
+### Full Answer
 
-Key words:
+I'm currently living in Wuxi, which is in Jiangsu Province. It's a fairly developed city with good public transportation and plenty of shopping facilities. I've been living here for a while, and I find it quite convenient.
+
+### Key Words
 
 - currently living in Wuxi
 - Jiangsu Province
@@ -15,11 +15,11 @@ Key words:
 
 ## Q2. Do you like the city where you live?
 
-```text
-Yes, I do. Wuxi is a relatively comfortable city to live in. It has most of the facilities I need, and daily life is quite convenient. However, I'd still like to experience life in a bigger city someday.
-```
+### Full Answer
 
-Key words:
+Yes, I do. Wuxi is a relatively comfortable city to live in. It has most of the facilities I need, and daily life is quite convenient. However, I'd still like to experience life in a bigger city someday.
+
+### Key Words
 
 - comfortable city
 - facilities I need
@@ -29,11 +29,11 @@ Key words:
 
 ## Q3. Is it a good place to live?
 
-```text
-Yes, I think so. There are plenty of supermarkets, shopping centres and parks around the city. Public transportation is also quite convenient, so I don't really need to drive everywhere.
-```
+### Full Answer
 
-Key words:
+Yes, I think so. There are plenty of supermarkets, shopping centres and parks around the city. Public transportation is also quite convenient, so I don't really need to drive everywhere.
+
+### Key Words
 
 - supermarkets
 - shopping centres
@@ -43,11 +43,11 @@ Key words:
 
 ## Q4. Would you like to move to another city?
 
-```text
-Yes, actually. I'd like to work in a bigger city in the future because I think there are more career opportunities, especially in the IT industry. I'd also like to experience a different lifestyle and meet new people.
-```
+### Full Answer
 
-Key words:
+Yes, actually. I'd like to work in a bigger city in the future because I think there are more career opportunities, especially in the IT industry. I'd also like to experience a different lifestyle and meet new people.
+
+### Key Words
 
 - in the future
 - bigger city
@@ -58,12 +58,11 @@ Key words:
 
 ## Q5. What do you like most about the city?
 
-```text
+### Full Answer
+
 I think it's the convenience. There are supermarkets, shopping malls and restaurants almost everywhere. It's also quite easy to get around by public transportation.
-```
 
-Key Words:
-
+### Key Words
 - convenience
 - shopping malls
 - restaurants
@@ -72,12 +71,11 @@ Key Words:
 
 ## Q6. Is your city crowded?
 
-```text
+### Full Answer
+
 It depends on the area. Some popular shopping areas can get quite crowded, especially at weekends. But in the neighbourhood where I live, it's relatively quiet and peaceful.
-```
 
-Key words:
-
+### Key Words
 - depends on the area
 - shopping areas
 - crowded
@@ -87,12 +85,11 @@ Key words:
 
 ## Q7. What do you dislike about the city?
 
-```text
+### Full Answer
+
 Well, I can't think of anything major. But I sometimes feel that there aren't as many career opportunities as in larger cities. That's one of the reasons why I'd like to move somewhere bigger in the future.
-```
 
-Key words:
-
+### Key Words
 - anything major
 - career opportunities
 - larger cities

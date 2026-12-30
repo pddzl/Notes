@@ -1,26 +1,81 @@
 ## Q1. Do you often stay up late?
 
-`Not really. I usually go to bed before midnight because I need to get up early for work. But sometimes I stay up late using my phone at weekends.`
+### Full Answer
+
+Not really. I usually go to bed before midnight because I need to get up early for work. But sometimes I stay up late using my phone at weekends.
+
+### Key Words
+
+- not really
+- before midnight
+- get up early for work
+- at weekends
 
 ## Q2. Why do people stay up late?
 
-`I think there are several reasons. Some people have a lot of work to do, while others stay up late to watch videos or play games. Personally, I think using smartphones before bed is one of the main reasons.`
+### Full Answer
+
+I think there are several reasons. Some people have a lot of work to do, while others stay up late to watch videos or play games. Personally, I think using smartphones before bed is one of the main reasons.
+
+### Key Words
+
+- several reasons
+- a lot of work
+- watch videos or play games
+- smartphones before bed
 
 ## Q3. Did you stay up late when you were a child?
 
-`No, not very often. My parents always asked me to go to bed early because they believed getting enough sleep was important. So, i usually went to bed before nine o'clock.`
+### Full Answer
+
+No, not very often. My parents always asked me to go to bed early because they believed getting enough sleep was important. So, I usually went to bed before nine o'clock.
+
+### Key Words
+
+- not very often
+- go to bed early
+- enough sleep
+- before nine o'clock
 
 ## Q4. What do you usually do when you stay up late?
 
-`I usually use my phone to listen to music or watch videos. But most of the time, I just scroll on my phone aimlessly. I try not to stay up too late because I feel tired the next day.`
+### Full Answer
+
+I usually use my phone to listen to music or watch videos. But most of the time, I just scroll on my phone aimlessly. I try not to stay up too late because I feel tired the next day.
+
+### Key Words
+
+- listen to music
+- watch videos
+- scroll aimlessly
+- feel tired the next day
 
 ## Q5. Do you think staying up late is bad for your health?
 
-`Yes, definitely. Staying up late can make people feel tired and affect their concentration the next day. I think getting enough sleep is important for both physical and mental health.`
+### Full Answer
+
+Yes, definitely. Staying up late can make people feel tired and affect their concentration the next day. I think getting enough sleep is important for both physical and mental health.
+
+### Key Words
+
+- yes, definitely
+- feel tired
+- affect concentration
+- enough sleep
+- physical and mental health
 
 ## Q6. Do you prefer to stay up late or get up early?
 
-`I prefer to get up early because I feel more energetic in the morning. I can get more things done before work. Besides, going to bed early helps me maintain a healthy routine.`
+### Full Answer
+
+I prefer to get up early because I feel more energetic in the morning. I can get more things done before work. Besides, going to bed early helps me maintain a healthy routine.
+
+### Key Words
+
+- prefer to get up early
+- feel more energetic
+- get things done
+- healthy routine
 
 ## 这组题目需要掌握的核心词汇
 
