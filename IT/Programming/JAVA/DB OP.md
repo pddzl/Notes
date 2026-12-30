@@ -3,11 +3,8 @@
 **JPA = Java Persistence API**
 
 - It is a **specification (standard)**, not a framework
-    
 - Defines **interfaces + annotations + behavior**
-    
 - Implemented by frameworks like:
-- 
     - **Hibernate**
     - EclipseLink    
     - OpenJPA

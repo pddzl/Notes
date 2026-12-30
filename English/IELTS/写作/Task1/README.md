@@ -6,10 +6,10 @@
 
 题型：
 
-1. [[English/雅思/写作/Task1/静态图/README|静态图]]
-2. [[English/雅思/写作/Task1/动态图/README|动态图]]
-3. [[English/雅思/写作/Task1/流程图/README|流程图]]
-4. [[English/雅思/写作/Task1/地图/README|地图]]
+1. [[English/IELTS/写作/Task1/静态图/README|静态图]]
+2. [[English/IELTS/写作/Task1/动态图/README|动态图]]
+3. [[English/IELTS/写作/Task1/流程图/README|流程图]]
+4. [[English/IELTS/写作/Task1/地图/README|地图]]
 
 ### 1.2. 字数、时间与分数占比
 

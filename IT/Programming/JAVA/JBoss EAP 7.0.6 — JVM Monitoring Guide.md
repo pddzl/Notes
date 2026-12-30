@@ -814,13 +814,13 @@ Design details:
 
 Step order inside the composite (fixed — the jq paths in Sections 13.3–13.7 depend on it):
 
-| Step | Resource | Source |
-|---|---|---|
+| Step              | Resource                | Source      |
+| ----------------- | ----------------------- | ----------- |
 | `result."step-1"` | Heap / non-heap summary | Section 4.2 |
-| `result."step-2"` | All memory pools | Section 5.1 |
-| `result."step-3"` | GC counters | Section 5.2 |
-| `result."step-4"` | Thread counters | Section 4.3 |
-| `result."step-5"` | `uptime` | Section 4.1 |
+| `result."step-2"` | All memory pools        | Section 5.1 |
+| `result."step-3"` | GC counters             | Section 5.2 |
+| `result."step-4"` | Thread counters         | Section 4.3 |
+| `result."step-5"` | uptime                  | Section 4.1 |
 
 Cache contents:
 
@@ -949,13 +949,11 @@ UserParameter=jvm.threads.daemon,jq -r '.result."step-4".result."daemon-thread-c
 
 ```text
 UserParameter=jvm.uptime,jq -r '.result."step-5".result.uptime' /var/lib/zabbix/jboss_cache/platform-mbean.json
-UserParameter=jboss.collect.timestamp,cat /var/lib/zabbix/jboss_cache/timestamp
 ```
 
-| Name | Key | Preprocessing | Units |
-|---|---|---|---|
-| JVM uptime | `jvm.uptime` | Custom multiplier `0.001` | uptime |
-| JBoss collector last full run | `jboss.collect.timestamp` | — | unixtime |
+| Name                          | Key                       | Preprocessing             | Units    |
+| ----------------------------- | ------------------------- | ------------------------- | -------- |
+| JVM uptime                    | `jvm.uptime`              | Custom multiplier `0.001` | uptime   |
 
 The multiplier converts milliseconds to seconds so Zabbix renders "1d 2h" style values (Section 4.1). `jboss.collect.timestamp` is the freshness sentinel used by the trigger in Section 13.9: if the collector dies, the metric items keep returning the last cached values and look healthy, so only the timestamp proves the data is current.
 
@@ -963,15 +961,15 @@ The multiplier converts milliseconds to seconds so Zabbix renders "1d 2h" style 
 
 All ratios and rates are calculated on the Zabbix server (type: Calculated, interval: 60s; `//` refers to the current host and works inside templates):
 
-| Name | Key | Formula | Units |
-|---|---|---|---|
-| JVM heap utilization | `jvm.heap.pused` | `last(//jvm.heap.used) / last(//jvm.heap.max) * 100` | % |
-| JVM Old Gen utilization | `jvm.memory.pool.pused[PS_Old_Gen]` | `last(//jvm.memory.pool.used[PS_Old_Gen]) / last(//jvm.memory.pool.max[PS_Old_Gen]) * 100` | % |
-| JVM Metaspace utilization | `jvm.memory.pool.pused[Metaspace]` | `last(//jvm.memory.pool.used[Metaspace]) / last(//jvm.memory.pool.max[Metaspace]) * 100` | % |
-| JVM Young GC frequency | `jvm.gc.young.freq` | `change(//jvm.gc.count[PS_Scavenge])` | — |
-| JVM Full GC frequency | `jvm.gc.full.freq` | `change(//jvm.gc.count[PS_MarkSweep])` | — |
-| JVM GC time ratio (5m) | `jvm.gc.time.ratio` | `(last(//jvm.gc.time[PS_Scavenge]) + last(//jvm.gc.time[PS_MarkSweep]) - last(//jvm.gc.time[PS_Scavenge],#1,5m) - last(//jvm.gc.time[PS_MarkSweep],#1,5m)) / (300 * 1000) * 100` | % |
-| JVM Young GC avg duration (5m) | `jvm.gc.duration.avg[PS_Scavenge]` | `(last(//jvm.gc.time[PS_Scavenge]) - last(//jvm.gc.time[PS_Scavenge],#1,5m)) / (last(//jvm.gc.count[PS_Scavenge]) - last(//jvm.gc.count[PS_Scavenge],#1,5m))` | ms |
+| Name                           | Key                                       | Formula                                                                                                                                                                  | Units |
+| ------------------------------ | ----------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----- |
+| JVM heap utilization           | `jvm.heap.utilization`                    | `last(//jvm.heap.used) / last(//jvm.heap.max) * 100`                                                                                                                     | %     |
+| JVM Old Gen utilization        | `jvm.memory.pool.utilization[PS_Old_Gen]` | `last(//jvm.memory.pool.used[PS_Old_Gen]) / last(//jvm.memory.pool.max[PS_Old_Gen]) * 100`                                                                               | %     |
+| JVM Metaspace utilization      | `jvm.memory.pool.utilization[Metaspace]`  | `last(//jvm.memory.pool.used[Metaspace]) / last(//jvm.memory.pool.max[Metaspace]) * 100`                                                                                 | %     |
+| JVM Young GC frequency         | `jvm.gc.young.freq`                       | `change(//jvm.gc.count[PS_Scavenge])`                                                                                                                                    | —     |
+| JVM Full GC frequency          | `jvm.gc.full.freq`                        | `change(//jvm.gc.count[PS_MarkSweep])`                                                                                                                                   | —     |
+| JVM GC time ratio (5m)         | `jvm.gc.time.ratio`                       | `(last(//jvm.gc.time[PS_Scavenge]) + last(//jvm.gc.time[PS_MarkSweep]) - min(//jvm.gc.time[PS_Scavenge],5m) - min(//jvm.gc.time[PS_MarkSweep],5m)) / (300 * 1000) * 100` | %     |
+| JVM Young GC avg duration (5m) | `jvm.gc.duration.avg[PS_Scavenge]`        | `(last(//jvm.gc.time[PS_Scavenge]) - min(//jvm.gc.time[PS_Scavenge],5m)) / (last(//jvm.gc.count[PS_Scavenge]) - min(//jvm.gc.count[PS_Scavenge],5m))`                    | ms    |
 
 Notes:
 
@@ -979,10 +977,13 @@ Notes:
 - With a 60s interval, `change(...)` is "per minute".
 - `jvm.gc.duration.avg[PS_Scavenge]` divides by the count delta; when no Young GC happened in the window the delta is 0 and the expression fails. Configure the item's **Custom on error** to discard such values and read the gaps as "no GC in window" (Section 5.2).
 - Counter resets after a JVM restart produce negative deltas; they never satisfy `> 0` conditions, and the restart trigger in Section 13.9 explains the event.
+- **Window-delta idiom:** do not use time-shifted `last()` (`last(//key,#1,5m)` fails item validation with "invalid number of parameters in function last"; the colon form `#1:5m` is also rejected by the expression parser). For a monotonic counter, `last(//key) - min(//key,5m)` gives the increase over the last 5 minutes and is restart-safe: after a counter reset the window contains both the old high value and the new low one, so `min` keeps the delta small and non-negative.
 
 ### 13.9 Triggers
 
 Expressions use host-less `//` references, which resolve to the current host (or template host). Thresholds come from Section 8 and are initial values.
+
+**Prerequisite:** a trigger can only reference items that already exist on that host — create the agent items (Sections 13.3–13.7) and the calculated items (Section 13.8) before the triggers. Referencing a wrong or not-yet-created key (e.g. a renamed `jvm.heap.utilization` instead of `jvm.heap.pused`) fails validation with "error expression starting from".
 
 **Collection freshness** (severity Warning) — implements "unknown data, not zero" from Section 7.3. It fires when the local collector has not completed a full fetch within the last 3 minutes (cron dead, wrong password, JBoss management API down):
 
@@ -994,19 +995,19 @@ fuzzytime(//jboss.collect.timestamp,180)=0
 
 **Restart and utilization triggers:**
 
-| Name | Severity | Expression |
-|---|---|---|
-| JBoss JVM restarted | Average | `last(//jvm.uptime)<60` |
-| Heap utilization high (warning) | Warning | `min(//jvm.heap.pused,10m)>{$JVM.HEAP.PUSED.MAX.WARN}` |
-| Heap utilization high (critical) | High | `min(//jvm.heap.pused,5m)>{$JVM.HEAP.PUSED.MAX.CRIT}` |
-| Old Gen utilization high (warning) | Warning | `min(//jvm.memory.pool.pused[PS_Old_Gen],10m)>{$JVM.OLDGEN.PUSED.MAX.WARN}` |
-| Old Gen utilization high (critical) | High | `min(//jvm.memory.pool.pused[PS_Old_Gen],5m)>{$JVM.OLDGEN.PUSED.MAX.CRIT}` |
-| Metaspace utilization high (warning) | Warning | `min(//jvm.memory.pool.pused[Metaspace],10m)>{$JVM.METASPACE.PUSED.MAX.WARN}` |
-| Metaspace utilization high (critical) | High | `min(//jvm.memory.pool.pused[Metaspace],5m)>{$JVM.METASPACE.PUSED.MAX.CRIT}` |
-| GC time ratio high (warning) | Warning | `min(//jvm.gc.time.ratio,10m)>{$JVM.GC.TIME.RATIO.WARN}` |
-| GC time ratio high (critical) | High | `min(//jvm.gc.time.ratio,10m)>{$JVM.GC.TIME.RATIO.CRIT}` |
-| Full GC count abnormal (1h) | Average | `last(//jvm.gc.count[PS_MarkSweep]) - last(//jvm.gc.count[PS_MarkSweep],#1,1h)>={$JVM.FULLGC.PER.HOUR}` |
-| Live thread count growing | Warning | `avg(//jvm.threads.live,15m) > avg(//jvm.threads.live,1h) * {$JVM.THREADS.GROWTH.RATIO}` |
+| Name                                  | Severity | Expression                                                                                          |
+| ------------------------------------- | -------- | --------------------------------------------------------------------------------------------------- |
+| JBoss JVM restarted                   | Average  | `last(//jvm.uptime)<60`                                                                             |
+| Heap utilization high (warning)       | Warning  | `min(//jvm.heap.pused,10m)>{$JVM.HEAP.PUSED.MAX.WARN}`                                              |
+| Heap utilization high (critical)      | High     | `min(//jvm.heap.pused,5m)>{$JVM.HEAP.PUSED.MAX.CRIT}`                                               |
+| Old Gen utilization high (warning)    | Warning  | `min(//jvm.memory.pool.pused[PS_Old_Gen],10m)>{$JVM.OLDGEN.PUSED.MAX.WARN}`                         |
+| Old Gen utilization high (critical)   | High     | `min(//jvm.memory.pool.pused[PS_Old_Gen],5m)>{$JVM.OLDGEN.PUSED.MAX.CRIT}`                          |
+| Metaspace utilization high (warning)  | Warning  | `min(//jvm.memory.pool.pused[Metaspace],10m)>{$JVM.METASPACE.PUSED.MAX.WARN}`                       |
+| Metaspace utilization high (critical) | High     | `min(//jvm.memory.pool.pused[Metaspace],5m)>{$JVM.METASPACE.PUSED.MAX.CRIT}`                        |
+| GC time ratio high (warning)          | Warning  | `min(//jvm.gc.time.ratio,10m)>{$JVM.GC.TIME.RATIO.WARN}`                                            |
+| GC time ratio high (critical)         | High     | `min(//jvm.gc.time.ratio,10m)>{$JVM.GC.TIME.RATIO.CRIT}`                                            |
+| Full GC count abnormal (1h)           | Average  | `last(//jvm.gc.count[PS_MarkSweep]) - min(//jvm.gc.count[PS_MarkSweep],1h)>={$JVM.FULLGC.PER.HOUR}` |
+| Live thread count growing             | Warning  | `avg(//jvm.threads.live,15m) > avg(//jvm.threads.live,1h) * {$JVM.THREADS.GROWTH.RATIO}`            |
 
 Alerting principles from Section 8.1 apply: sustained conditions over single samples, and a thread-growth alarm is a prompt to investigate, not a fixed limit. JVM *process* availability (`jvm.process.available`) is a host/agent-level check outside this management-API scope (Section 6.1).
 
