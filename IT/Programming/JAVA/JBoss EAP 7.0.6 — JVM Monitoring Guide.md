@@ -744,18 +744,18 @@ Requirements:
 
 Create the following user macros on the host (or on the template):
 
-| Macro                             | Example value                      | Purpose                                      |
-| --------------------------------- | ---------------------------------- | -------------------------------------------- |
-| `{$JVM.HEAP.PUSED.MAX.WARN}`      | `80`                               | Heap utilization warning threshold, %        |
-| `{$JVM.HEAP.PUSED.MAX.CRIT}`      | `90`                               | Heap utilization critical threshold, %       |
-| `{$JVM.OLDGEN.PUSED.MAX.WARN}`    | `75`                               | Old Gen utilization warning threshold, %     |
-| `{$JVM.OLDGEN.PUSED.MAX.CRIT}`    | `90`                               | Old Gen utilization critical threshold, %    |
-| `{$JVM.METASPACE.PUSED.MAX.WARN}` | `75`                               | Metaspace utilization warning threshold, %   |
-| `{$JVM.METASPACE.PUSED.MAX.CRIT}` | `90`                               | Metaspace utilization critical threshold, %  |
-| `{$JVM.GC.TIME.RATIO.WARN}`       | `5`                                | GC time ratio warning threshold, %           |
-| `{$JVM.GC.TIME.RATIO.CRIT}`       | `10`                               | GC time ratio critical threshold, %          |
-| `{$JVM.FULLGC.PER.HOUR}`          | `3`                                | Full GC count within 1h considered abnormal  |
-| `{$JVM.THREADS.GROWTH.RATIO}`     | `1.2`                              | Live-thread growth ratio (15m avg vs 1h avg) |
+| Macro                             | Example value | Purpose                                      |
+| --------------------------------- | ------------- | -------------------------------------------- |
+| `{$JVM.HEAP.PUSED.MAX.WARN}`      | `80`          | Heap utilization warning threshold, %        |
+| `{$JVM.HEAP.PUSED.MAX.CRIT}`      | `90`          | Heap utilization critical threshold, %       |
+| `{$JVM.OLDGEN.PUSED.MAX.WARN}`    | `75`          | Old Gen utilization warning threshold, %     |
+| `{$JVM.OLDGEN.PUSED.MAX.CRIT}`    | `90`          | Old Gen utilization critical threshold, %    |
+| `{$JVM.METASPACE.PUSED.MAX.WARN}` | `75`          | Metaspace utilization warning threshold, %   |
+| `{$JVM.METASPACE.PUSED.MAX.CRIT}` | `90`          | Metaspace utilization critical threshold, %  |
+| `{$JVM.GC.TIME.RATIO.WARN}`       | `5`           | GC time ratio warning threshold, %           |
+| `{$JVM.GC.TIME.RATIO.CRIT}`       | `10`          | GC time ratio critical threshold, %          |
+| `{$JVM.FULLGC.PER.HOUR}`          | `3`           | Full GC count within 1h considered abnormal  |
+| `{$JVM.THREADS.GROWTH.RATIO}`     | `1.2`         | Live-thread growth ratio (15m avg vs 1h avg) |
 
 The endpoint URL and Digest credentials no longer live in Zabbix; they live in the host-side configuration files in Section 13.2. Keep those files owned by the `zabbix` user with `0600` permissions (Section 3.1).
 
@@ -877,6 +877,8 @@ Item configuration (all five): type `Zabbix agent`, interval 60s, Type of inform
 | JVM non-heap used | `jvm.nonheap.used` | B |
 | JVM pending finalization count | `jvm.memory.finalizing.pending` | — |
 
+`jvm.memory.finalizing.pending` is normally `0` — this is the healthy state, not an outage (verified live on `czbmessappd01`). It only becomes meaningful if it stays above `0` and grows, which points to a Finalizer-queue backlog in the application. Treat it as a diagnostic item with history only; no alert.
+
 Heap utilization `jvm.heap.pused` (used/max) is calculated on the Zabbix server — see Section 13.8.
 
 ### 13.4 Memory Pool Items
@@ -903,7 +905,7 @@ Items, in the priority order of Section 5.1 (type `Zabbix agent`, 60s, `Numeric 
 
 Utilization for Old Gen and Metaspace (used/max) is calculated on the Zabbix server — see Section 13.8. Only create utilization items for pools whose maximum is defined (Section 5.1). All six pools on this JVM report a defined maximum, but verify once with `jq '.result."step-2"' /var/lib/zabbix/jboss_cache/platform-mbean.json` before dividing; a pool reporting `-1` must not get a utilization item.
 
-**Important:** verified against the live server: `step-2` (memory-pool) pools are keyed under `result.name` in the underscore form (`PS_Old_Gen`, `PS_Eden_Space`, ...) with `usage`/`peak-usage` composite objects — the same nesting as the garbage-collector response in Section 5.2. `step-1` (memory) attributes sit directly under the step result. Still verify `step-4` (threading) attribute names once with `jq '.result."step-4"' /var/lib/zabbix/jboss_cache/platform-mbean.json` and adjust the jq paths if your server returns different keys.
+**Important:** all five step paths have been verified against the live server (`czbmessappd01`): `step-1` (memory) and `step-4` (threading) attributes sit directly under the step result; `step-2` (memory-pool) pools and `step-3` (garbage-collector) entries are keyed under `result.name` in the underscore form (`PS_Old_Gen`, `PS_Scavenge`, ...) with `usage`/`peak-usage` composite objects. If you replicate this on another server, re-check the nesting with `jq '.result."step-2"' /var/lib/zabbix/jboss_cache/platform-mbean.json` before trusting the jq paths.
 
 If the template must support several JVMs with different pool names, convert these static items into an LLD rule that discovers `{#POOL.NAME}` from `step-2` of the composite. For this fixed JVM, static items are simpler and were chosen deliberately (Section 7.2).
 
@@ -1012,7 +1014,7 @@ Alerting principles from Section 8.1 apply: sustained conditions over single sam
 
 1. Run the collector manually: `platform-mbean.json` exists in `/var/lib/zabbix/jboss_cache/`, contains `"outcome": "success"` with all five steps, and `timestamp` is current.
 2. `zabbix_agentd -t jvm.heap.used` (and the other keys) returns numbers after the agent restart; every item shows fresh data within one interval.
-3. Verify the composite nesting and jq paths against the cache itself: `jq . /var/lib/zabbix/jboss_cache/platform-mbean.json`. Only the garbage-collector response is reproduced verbatim in this guide (Section 5.2), so confirm the composite step nesting and the memory, memory-pool and threading attribute names locally.
+3. Verify the composite nesting and jq paths against the cache itself: `jq . /var/lib/zabbix/jboss_cache/platform-mbean.json`. All paths were verified live on `czbmessappd01` (see the Important note in Section 13.4); re-check them if you replicate this on another server or JBoss/JDK version.
 4. Failure semantics: temporarily set a wrong password in `/etc/zabbix/jboss_monitor.conf`. Within ~3 minutes the collection-freshness trigger must fire; the metric items must NOT report zeros — they keep serving the last cached values, which is exactly why the timestamp trigger exists (Section 7.3). Restore the password afterwards.
 5. Restart handling: bounce a test JVM and confirm the restart trigger fires and recovers, and that GC counter resets produce no false GC alarms.
 6. Let the counters run for a few days, then tune the threshold macros to the observed baseline (Section 8.1).

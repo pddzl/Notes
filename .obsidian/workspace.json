@@ -4,16 +4,16 @@
     "type": "split",
     "children": [
       {
-        "id": "7a15e3c36cc31340",
+        "id": "3287d068385d9989",
         "type": "tabs",
         "children": [
           {
-            "id": "4336178b86ea187c",
+            "id": "dffbf546e6e2a080",
             "type": "leaf",
             "state": {
               "type": "markdown",
               "state": {
-                "file": "IT/Programming/JAVA/JBoss EAP 7.0.6 — JVM Monitoring Guide.md",
+                "file": "IT/OS/Linux/Process.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "JBoss EAP 7.0.6 — JVM Monitoring Guide"
+              "title": "Process"
             }
           }
         ]
@@ -145,7 +145,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "IT/Programming/JAVA/JBoss EAP 7.0.6 — JVM Monitoring Guide.md",
+                "file": "IT/OS/Linux/Process.md",
                 "followCursor": true,
                 "showSearch": false,
                 "searchQuery": ""
@@ -172,8 +172,9 @@
       "command-palette:Open command palette": false
     }
   },
-  "active": "4336178b86ea187c",
+  "active": "dffbf546e6e2a080",
   "lastOpenFiles": [
+    "IT/Programming/Go/go-zero.md",
     "IT/Programming/JAVA/JBoss EAP 7.0.6 — JVM Monitoring Guide.md",
     "IT/Programming/JAVA/JBoss EAP 7.0.6 — JVM 监控指南.md",
     "IT/Programming/JAVA/two.md",

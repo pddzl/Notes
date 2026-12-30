@@ -104,7 +104,7 @@ osadmin  79075  1234  ...  java -jar app.jar
 
 ### A more useful format
 
-```bash
+```shell
 ps -eo pid,ppid,comm,args
 ```
 
