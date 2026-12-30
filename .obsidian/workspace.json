@@ -13,7 +13,7 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "English/IELTS/Speaking/Part1/答题方法讲解知识总结.md",
+                "file": "IT/Programming/go1/go-zero.md",
                 "mode": "source",
                 "source": false,
                 "backlinks": null,
@@ -21,7 +21,7 @@
                 "inlineTitle": null
               },
               "icon": "lucide-file",
-              "title": "答题方法讲解知识总结"
+              "title": "go-zero"
             }
           }
         ]
@@ -145,7 +145,7 @@
             "state": {
               "type": "outline",
               "state": {
-                "file": "English/IELTS/Speaking/Part1/答题方法讲解知识总结.md",
+                "file": "IT/Programming/go1/go-zero.md",
                 "followCursor": true,
                 "showSearch": false,
                 "searchQuery": ""
@@ -174,11 +174,12 @@
   },
   "active": "b14e8e5ac9008053",
   "lastOpenFiles": [
+    "English/phrase.md",
+    "English/IELTS/Speaking/Part1/答题方法讲解知识总结.md",
     "English/IELTS/Speaking/Part1 old.md",
     "English/IELTS/Speaking/100组日常口语词 vs 正式表达.md",
     "English/IELTS/Speaking/casual.md",
     "English/IELTS/Speaking/Introduction.md",
-    "English/IELTS/Speaking/Part1/答题方法讲解知识总结.md",
     "IT/Programming/JAVA/JBoss EAP 7.0.6 — JVM Monitoring Guide.md",
     "IT/Programming/Microservice.md",
     "IT/Programming/Convention.md",
@@ -186,7 +187,7 @@
     "IT/Programming/JAVA/two.md",
     "IT/Programming/JAVA/DB OP.md",
     "IT/OS/Linux/Process.md",
-    "IT/Programming/Go/go-zero.md",
+    "IT/Programming/go1/go-zero.md",
     "IT/Programming/JAVA/JBoss EAP 7.0.6 — JVM 监控指南.md",
     "IT/Monitor/Prometheus/Install.md",
     "English/IELTS/听力/精听方法.md",
@@ -199,7 +200,6 @@
     "IT/Monitor/监控体系.md",
     "IT/Monitor/Zabbix/Permission.md",
     "IT/Monitor/Zabbix/Alert & Notification.md",
-    "IT/Monitor/Zabbix/Architecture.md",
     "ima-import/English/雅思/阅读/题型/images/se1.png",
     "ima-import/English/语法体系/词法/实词/动词/谓语动词/时态",
     "ima-import/English/语法体系/词法/实词/动词/谓语动词/情态动词",
