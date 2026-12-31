@@ -140,7 +140,7 @@
     - [写作高频词汇&表达.md](English/雅思/写作/写作高频词汇%26表达.md)
     - Task1
       - [LR & GRA 提分技巧.md](English/雅思/写作/Task1/LR%20%26%20GRA%20提分技巧.md)
-      - [概述.md](English/IELTS/写作/Task1/README.md)
+      - [概述.md](English/IELTS/Writing/Task1/README.md)
       - [主题段.md](主题段.md)
       - [变化趋势-词汇.md](变化趋势-词汇.md)
       - [图标极值-词汇.md](图标极值-词汇.md)
@@ -149,22 +149,22 @@
       - [描述未来时间点.md](描述未来时间点.md)
       - [概述段.md](概述段.md)
       - [衔接词.md](衔接词.md)
-      - [词汇.md](English/IELTS/写作/Task1/词汇.md)
+      - [词汇.md](English/IELTS/Writing/Task1/词汇.md)
       - 动态图
-        - [概述.md](English/IELTS/写作/Task1/动态图/README.md)
+        - [概述.md](English/IELTS/Writing/Task1/动态图/README.md)
         - [句型_词汇.md](句型_词汇.md)
       - 地图
-        - [概述.md](English/IELTS/写作/Task1/地图/README.md)
-        - [句型.md](English/IELTS/写作/Task1/地图/句型.md)
-        - [词汇.md](English/IELTS/写作/Task1/地图/词汇.md)
+        - [概述.md](English/IELTS/Writing/Task1/地图/README.md)
+        - [句型.md](English/IELTS/Writing/Task1/地图/句型.md)
+        - [词汇.md](English/IELTS/Writing/Task1/地图/词汇.md)
       - 流程图
-        - [概述.md](English/IELTS/写作/Task1/流程图/README.md)
-        - [词汇.md](English/IELTS/写作/Task1/流程图/词汇.md)
+        - [概述.md](English/IELTS/Writing/Task1/流程图/README.md)
+        - [词汇.md](English/IELTS/Writing/Task1/流程图/词汇.md)
       - 静态图
-        - [概述.md](English/IELTS/写作/Task1/静态图/README.md)
-        - [词汇.md](English/IELTS/写作/Task1/静态图/词汇.md)
+        - [概述.md](English/IELTS/Writing/Task1/静态图/README.md)
+        - [词汇.md](English/IELTS/Writing/Task1/静态图/词汇.md)
     - Task2
-      - [概述.md](English/IELTS/写作/Task2/README.md)
+      - [概述.md](English/IELTS/Writing/Task2/README.md)
       - [主体段写作方法讲解：衔接手段.md](主体段写作方法讲解：衔接手段.md)
       - [主体段论证方法讲解.md](主体段论证方法讲解.md)
       - [审题 & 列提纲讲解.md](English/雅思/写作/Task2/审题%20%26%20列提纲讲解.md)
@@ -226,7 +226,7 @@
     - [地图题常用方位引导词.md](地图题.md)
     - [填空题解题方法课.md](填空题解题方法课.md)
     - [选择题解题方法.md](选择题解题方法.md)
-    - [雅思听力考试解读.md](English/IELTS/听力/README.md)
+    - [雅思听力考试解读.md](English/IELTS/Listening/README.md)
   - 阅读
     - [同义替换.md](同义替换.md)
     - [填词题.md](填词题.md)
@@ -238,7 +238,7 @@
     - [重点短语&句式.md](English/雅思/阅读/重点短语%26句式.md)
     - [阅读句子结构.md](阅读句子结构.md)
     - 题型
-      - [概述.md](English/IELTS/阅读/题型/README.md)
+      - [概述.md](English/IELTS/Reading/题型/README.md)
       - [判断题.md](判断题.md)
       - [句子配对.md](句子配对.md)
       - [名词配对.md](名词配对.md)
